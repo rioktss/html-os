@@ -1,0 +1,68 @@
+/* =========================================================
+   DOCK — LIQUID GLASS (Regular)
+   Layer kaca WebGL berada DI BELAKANG dock asli.
+   Dock asli tetap memegang ikon + gesture, hanya
+   background-nya dilepas setelah kaca berhasil dirender.
+   ========================================================= */
+
+#dock-glass-root {
+  position: fixed;
+  inset: 0;
+  z-index: 0;               /* di atas .wallpaper (-1), di bawah .phone (1) */
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity .42s cubic-bezier(.22, 1, .36, 1),
+    visibility 0s linear .42s;
+}
+
+#dock-glass-root.on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity .42s cubic-bezier(.22, 1, .36, 1) .15s,
+    visibility 0s;
+}
+
+/* Salinan wallpaper (canvas) — yang "dilihat" shader kaca.
+   Posisinya persis menimpa .wallpaper, jadi tidak terlihat beda. */
+#dock-glass-root .dg-bg {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+}
+
+/* Elemen kaca: ukuran & posisi HARUS sama dengan .dock */
+#dock-glass {
+  --dock-w: min(80vw, 400px);
+  position: absolute;
+  width: var(--dock-w);
+  height: 80px;
+  left: calc((100vw - var(--dock-w)) / 2);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  border-radius: 40px;
+  background: transparent;
+
+  /* PENTING: library menyisipkan <canvas> kaca dengan z-index:-1 di dalam
+     elemen ini. Tanpa stacking context sendiri, canvas itu jatuh di
+     belakang .dg-bg (wallpaper) dan kacanya tidak terlihat. */
+  z-index: 1;
+  isolation: isolate;
+}
+
+/* Fallback: hanya dipakai bila WebGL / library gagal (class lg-off
+   ditambahkan oleh dock-glass.js). Tampilan dock kaca CSS biasa. */
+html.lg-off .dock {
+  background: rgba(255, 255, 255, .2);
+  border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .15);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-radius: 30px;
+}

@@ -1,0 +1,818 @@
+/* =========================================================
+   RESET
+   ========================================================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* =========================================================
+   GPU / SMOOTHNESS
+   ========================================================= */
+
+.phone,
+.app-window,
+.app-icon,
+.app-grid,
+.dock,
+.nav-pill,
+.lockscreen,
+.cc {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* =========================================================
+   LOADING SCREEN
+   ========================================================= */
+
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#loading-screen p {
+  margin-top: 4px;
+  font-size: 13px;
+  letter-spacing: 3px;
+  opacity: .55;
+}
+
+.logo-rioos {
+  font-size: 72px;
+  font-weight: 900;
+  color: #fff;
+  font-family: 'Paytone One', sans-serif;
+  letter-spacing: 6px;
+  animation: fadeInScale .9s cubic-bezier(.32,.72,0,1);
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255,255,255,.2);
+  border-top: 4px solid #fff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-top: 20px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* =========================================================
+   WALLPAPER
+   ========================================================= */
+
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+
+  background-image: url('1.jpg');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-color: #000;
+
+  transform: translateZ(0);
+  will-change: transform, filter;
+}
+
+/* =========================================================
+   STATUS ICONS
+   ========================================================= */
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ic {
+  display: block;
+}
+
+.ic-sig {
+  width: 17px;
+  height: 12px;
+}
+
+.ic-wifi {
+  width: 16px;
+  height: 12px;
+}
+
+/* =========================================================
+   BATTERY
+   ========================================================= */
+
+.batt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.batt-body {
+  position: relative;
+  width: 25px;
+  height: 12px;
+  border: 1.5px solid rgba(255,255,255,.85);
+  border-radius: 3.5px;
+  padding: 1.5px;
+}
+
+.batt-body::after {
+  content: '';
+  position: absolute;
+  left: calc(100% + 1.5px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.5px;
+  height: 5px;
+  background: rgba(255,255,255,.85);
+  border-radius: 1px;
+}
+
+.batt-fill {
+  height: 100%;
+  width: 77%;
+  background: #fff;
+  border-radius: 2px;
+
+  transition:
+    width .55s cubic-bezier(.22,1,.36,1);
+}
+
+.batt-fill.low {
+  background: #ff453a;
+}
+
+.batt-pct {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .2px;
+}
+
+/* =========================================================
+   LOCKSCREEN
+   ========================================================= */
+
+.lockscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+
+  z-index: 998;
+  display: flex;
+  color: #fff;
+
+  touch-action: none;
+
+  will-change:
+    transform,
+    opacity;
+}
+
+.lockscreen.hide {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lock-wallpaper {
+  position: absolute;
+  inset: 0;
+
+  background-image: url('1.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  z-index: -1;
+
+  filter: brightness(.6);
+}
+
+/* =========================================================
+   LOCK STATUS BAR
+   ========================================================= */
+
+.ls-status {
+  position: absolute;
+
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 0;
+
+  width: 100%;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 0 24px 0 30px;
+
+  z-index: 5;
+
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ls-time,
+.sb-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   LOCK CONTENT
+   ========================================================= */
+
+.lock-content {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  transform: translateY(-30vh);
+
+  z-index: 1;
+
+  will-change: transform;
+}
+
+.lock-time {
+  font-size: 90px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.lock-date {
+  font-size: 18px;
+  margin-top: 10px;
+  opacity: .9;
+
+  text-shadow:
+    0 2px 10px rgba(0,0,0,.5);
+}
+
+.lock-hint {
+  position: absolute;
+
+  bottom:
+    calc(env(safe-area-inset-bottom, 0px) + 110px);
+
+  font-size: 14px;
+  opacity: .7;
+
+  animation:
+    bounce 1.5s infinite;
+
+  z-index: 1;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* =========================================================
+   LOCK BUTTON
+   ========================================================= */
+
+.flash,
+.camera {
+  position: fixed;
+
+  bottom:
+    calc(env(safe-area-inset-bottom, 0px) + 25px);
+
+  z-index: 10;
+
+  width: 50px;
+  height: 50px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: white;
+
+  background: rgba(255,255,255,.2);
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  border:
+    1px solid rgba(255,255,255,.3);
+
+  box-shadow:
+    0 4px 20px rgba(0,0,0,.2);
+
+  border-radius: 50%;
+
+  will-change:
+    transform,
+    background;
+}
+
+.flash {
+  left: 30px;
+}
+
+.camera {
+  right: 30px;
+}
+
+.flash:active,
+.camera:active {
+  transform: scale(.92);
+
+  background:
+    rgba(255,255,255,.35);
+}
+
+/* =========================================================
+   HOME / PHONE
+   ========================================================= */
+
+.phone {
+  display: none;
+
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100vw;
+
+  height: 100vh;
+  height: 100dvh;
+
+  background: transparent;
+
+  color: white;
+
+  z-index: 1;
+
+  touch-action: none;
+
+  will-change:
+    transform,
+    opacity,
+    filter;
+}
+
+.phone.blur {
+  filter: blur(15px);
+}
+
+/* Hide home while app open */
+
+.phone.app-open .app-grid,
+.phone.app-open .dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* =========================================================
+   STATUS BAR
+   ========================================================= */
+
+.statusbar {
+  position: absolute;
+
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+
+  width: 100%;
+  height: 44px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding:
+    0 24px 0 30px;
+
+  z-index: 60;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  will-change: opacity;
+}
+
+/* =========================================================
+   APP GRID
+   ========================================================= */
+
+.app-grid {
+  position: absolute !important;
+
+  top:
+    calc(env(safe-area-inset-top, 0px) + 510px) !important;
+
+  left: 50% !important;
+
+  transform:
+    translateX(-50%) translateZ(0) !important;
+
+  margin-top: 0 !important;
+
+  width: 90% !important;
+  height: auto !important;
+
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(4, 1fr) !important;
+
+  grid-auto-rows: 85px;
+
+  gap:
+    18px 0 !important;
+
+  align-items: start !important;
+  justify-items: center !important;
+  align-content: start !important;
+
+  will-change:
+    transform,
+    opacity;
+}
+
+/* =========================================================
+   DOCK
+   ========================================================= */
+
+.dock {
+  height: 80px;
+  width: 80%;
+  max-width: 400px;
+  border-radius: 30px;
+  z-index: 999;
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom,0px) + 20px);
+  left: 50%;
+  transform:  translateX(-50%) translateZ(0);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding:  0 10px;
+  transition: opacity .25s cubic-bezier(.32,.72,0,1);
+  will-change:   transform, opacity;
+}
+
+/* =========================================================
+   APP ICON
+   ========================================================= */
+
+.app-icon {
+  width: 55px;
+  height: 55px;
+
+  border-radius: 14px;
+
+  background-size: cover;
+  background-position: center;
+
+  cursor: pointer;
+
+  position: relative;
+
+  will-change:
+    transform,
+    opacity;
+}
+
+.app-icon img {
+  width: 55px;
+  height: 55px;
+
+  border-radius: 15px;
+
+  margin-bottom: 5px;
+
+  transition:
+    transform .2s cubic-bezier(.32,.72,0,1);
+
+  will-change:
+    transform;
+}
+
+.app-icon:active img {
+  transform:
+    scale(.90);
+}
+
+.app-icon span {
+  margin-top: -2px;
+
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* =========================================================
+   APP WINDOW
+   ========================================================= */
+
+.app-window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #1a1a1a;
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  color: white;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0) scale(0.96);
+  transform-origin: center center;
+  overflow: hidden;
+  border-radius: 0;
+  will-change: transform, opacity, border-radius, filter;
+}
+
+/*
+   JANGAN menggunakan transition: all
+   untuk animasi utama.
+   Web Animations API akan mengontrol semuanya.
+*/
+
+.app-window.open {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* =========================================================
+   APP HEADER
+   ========================================================= */
+
+.app-header {
+  height: 50px;
+
+  display: flex;
+
+  justify-content:
+    space-between;
+
+  align-items: center;
+
+  padding:
+    0 20px;
+
+  background:
+    rgba(0,0,0,.3);
+
+  backdrop-filter:
+    blur(20px);
+
+  -webkit-backdrop-filter:
+    blur(20px);
+
+  border-bottom:
+    1px solid rgba(255,255,255,.1);
+}
+
+.app-header span {
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.app-content {
+  flex: 1;
+
+  padding:
+    20px 20px
+    calc(80px + env(safe-area-inset-bottom))
+    20px;
+
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+}
+
+/* =========================================================
+   CONTROL CENTER
+   ========================================================= */
+
+.cc {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 65%;
+  background:
+    rgba(30,30,30,.55);
+  backdrop-filter:
+    blur(30px) saturate(180%);
+  -webkit-backdrop-filter:
+    blur(30px) saturate(180%);
+  border-radius:
+    0 0 40px 40px;
+  box-shadow:
+    0 15px 50px rgba(0,0,0,.35);
+  z-index: 400;
+  transform:
+    translateY(-100%);
+  transition:
+    transform .5s cubic-bezier(.22,1,.36,1);
+  will-change:
+    transform;
+  padding: 20px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  touch-action: none;
+}
+
+.cc.open {
+  transform:
+    translateY(0);
+}
+
+.cc-buttons {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4,1fr);
+
+  gap: 15px;
+}
+
+.cc-buttons button {
+  background:
+    rgba(255,255,255,.15);
+  border: none;
+  color: white;
+  padding: 15px;
+  border-radius: 100px;
+  backdrop-filter:
+    blur(10px);
+  height: 90px;
+  -webkit-backdrop-filter:
+    blur(10px);
+}
+
+/* =========================================================
+   NAVIGATION BAR
+   ========================================================= */
+
+.navbar {
+  position: fixed;
+
+  bottom: 0;
+  left: 0;
+
+  width: 100%;
+
+  height:
+    env(safe-area-inset-bottom);
+
+  min-height: 34px;
+
+  z-index: 999;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: flex-end;
+
+  padding-bottom: 4px;
+
+  touch-action: none;
+
+  will-change:
+    opacity;
+}
+
+.nav-pill {
+  width: 134px;
+  height: 5px;
+
+  background:
+    rgba(255,255,255,.6);
+
+  border-radius:
+    100px;
+
+  margin-bottom: 4px;
+
+  transition:
+    width .3s cubic-bezier(.32,.72,0,1),
+    height .3s cubic-bezier(.32,.72,0,1),
+    transform .3s cubic-bezier(.32,.72,0,1);
+
+  will-change:
+    width,
+    height,
+    transform;
+}
+
+.nav-pill.active {
+  width: 60px;
+  height: 3px;
+
+  background: #fff;
+
+  transform:
+    translateY(-3px);
+}
+
+/* =========================================================
+   APP OPEN/CLOSE VISUAL STATE
+   ========================================================= */
+
+.phone.app-open {
+  will-change:
+    transform,
+    filter;
+}
+
+/* Saat app dibuka, home sedikit kehilangan fokus */
+.phone.app-open .wallpaper {
+  filter:
+    brightness(.92);
+}
+
+/* =========================================================
+   REDUCE MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

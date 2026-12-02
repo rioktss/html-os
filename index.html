@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>RioOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Noto+Sans:wght@300;400;500;600&family=Roboto:wght@300;400;500;700&family=Material+Icons&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dock-glass.css">
+  <link rel="stylesheet" href="app/setting/setting.css">
+  <link rel="stylesheet" href="app/clock/clock.css">
+  <link rel="stylesheet" href="app/masage/masage.css">
+    <link rel="stylesheet" href="app/phone/phone.css">
+</head>
+<body>
+
+  <!-- LOADING -->
+  <div id="loading-screen">
+    <h1 class="logo-rioos">RioOS</h1>
+    <p>V3.0 BETA</p>
+    <div class="spinner"></div>
+  </div>
+
+  <!-- LOCKSCREEN -->
+  <div class="lockscreen" id="lockscreen">
+    <div class="lock-wallpaper"></div>
+
+    <!-- status bar lock screen -->
+    <div class="ls-status">
+      <span class="ls-time" id="ls-time">09:41</span>
+      <div class="status-icons">
+        <svg class="ic ic-sig" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+          <rect x="0" y="8" width="3" height="4" rx="0.9"/>
+          <rect x="5" y="5.5" width="3" height="6.5" rx="0.9"/>
+          <rect x="10" y="3" width="3" height="9" rx="0.9"/>
+          <rect x="15" y="0" width="3" height="12" rx="0.9"/>
+        </svg>
+        <svg class="ic ic-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M1.4 4.5a9.6 9.6 0 0 1 13.2 0"/>
+          <path d="M4 7.3a5.9 5.9 0 0 1 8 0"/>
+          <circle cx="8" cy="10.1" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <div class="batt">
+          <div class="batt-body"><div class="batt-fill" id="ls-batt-fill" style="width:77%"></div></div>
+          <span class="batt-pct" id="ls-batt-pct">77%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-content">
+      <div class="lock-time" id="lock-time">13:00</div>
+      <div class="lock-date" id="lock-date">Senin, 11 Sep 2026</div>
+    </div>
+
+    <p class="lock-hint"></p>
+
+    <div class="flash">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v1"/><path d="M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1z"/><path d="M6 6h12"/></svg>
+    </div>
+    <div class="camera">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
+    </div>
+  </div>
+
+  <div class="wallpaper"></div>
+
+  <!-- DOCK LIQUID GLASS: root berisi salinan wallpaper + elemen kaca -->
+  <div id="dock-glass-root" aria-hidden="true">
+    <canvas class="dg-bg"></canvas>
+    <div id="dock-glass"></div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div class="phone" id="mainPhone">
+    <div class="statusbar">
+      <span class="sb-time" id="status-time">09:41</span>
+      <div class="status-icons">
+        <svg class="ic ic-sig" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+          <rect x="0" y="8" width="3" height="4" rx="0.9"/>
+          <rect x="5" y="5.5" width="3" height="6.5" rx="0.9"/>
+          <rect x="10" y="3" width="3" height="9" rx="0.9"/>
+          <rect x="15" y="0" width="3" height="12" rx="0.9"/>
+        </svg>
+        <svg class="ic ic-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M1.4 4.5a9.6 9.6 0 0 1 13.2 0"/>
+          <path d="M4 7.3a5.9 5.9 0 0 1 8 0"/>
+          <circle cx="8" cy="10.1" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <div class="batt">
+          <div class="batt-body"><div class="batt-fill" id="battery-fill" style="width:77%"></div></div>
+          <span class="batt-pct" id="battery-pct">77%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-grid" id="app-grid">
+      <div class="app-icon" id="icon-app1" onclick="openApp('app1', this)">
+        <img src="https://placehold.co/55x55/FF9500/FFF?text=C" alt="Calc">
+      </div>
+      <div class="app-icon" id="icon-app2" onclick="openApp('app2', this)">
+        <img src="https://placehold.co/55x55/FF2D55/FFF?text=M" alt="Music">
+      </div>
+      <div class="app-icon" id="icon-app3" onclick="openApp('app3', this)">
+        <img src="https://placehold.co/55x55/34C759/FFF?text=G" alt="Gallery">
+      </div>
+      <div class="app-icon" id="icon-app4" onclick="openApp('app4', this)">
+        <img src="https://placehold.co/55x55/007AFF/FFF?text=S" alt="none">
+      </div>
+    </div>
+
+    <div class="dock" id="dock">
+      <div class="app-icon" id="icon-app5" onclick="openApp('app5', this)">
+        <img src="dialer.png" alt="Phone">
+      </div>
+      <div class="app-icon" id="icon-app6" onclick="openApp('app6', this)">
+        <img src="messages.png" alt="Messages">
+      </div>
+      <div class="app-icon" id="icon-app7" onclick="openApp('app7', this)">
+        <img src="clock.png" alt="clock">
+      </div>
+      <div class="app-icon" id="icon-app8" onclick="openApp('app8', this)">
+        <img src="setting.png" alt="setting">
+      </div>
+    </div>
+  </div>
+
+  <div class="navbar" id="navbar">
+    <div class="nav-pill" id="nav-pill"></div>
+  </div>
+
+  <div id="app1" class="app-window">
+    <div class="app-header">Calculator <span onclick="closeApp()">X</span></div>
+    <div class="app-content">Isi Kalkulator</div>
+  </div>
+  <div id="app2" class="app-window">
+    <div class="app-header">Music <span onclick="closeApp()">X</span></div>
+    <div class="app-content">Isi Music</div>
+  </div>
+  <div id="app3" class="app-window">
+    <div class="app-header">Gallery <span onclick="closeApp()">X</span></div>
+    <div class="app-content">Isi Gallery</div>
+  </div>
+  <div id="app4" class="app-window">
+    <div class="app-header">Setting <span onclick="closeApp()">X</span></div>
+    <div class="app-content">Isi Setting</div>
+  </div>
+  <div id="app5" class="app-window">
+    <div class="ph-header"><span id="ph-htitle">Telepon</span><span class="material-icons ph-h-icon" onclick="document.getElementById('ph-p-contact').classList.contains('active')?document.getElementById('ph-s-contact').focus():''">search</span></div>
+<div class="ph-page active" id="ph-p-keypad">
+<div class="ph-display" id="ph-display"></div><div class="ph-display-sub" id="ph-display-sub"></div>
+<div class="ph-keypad" id="ph-keys"></div>
+<div class="ph-call-bar">
+<div class="ph-call-side"></div>
+<button class="ph-call-btn" onclick="phStartCall()"><span class="material-icons" style="font-size:30px">call</span></button>
+<div class="ph-call-side"><button class="ph-del-btn" id="ph-del" onclick="phBackspace()" ondblclick="phClearAll()"><span class="material-icons">backspace</span></button></div>
+</div>
+</div>
+
+<div class="ph-page" id="ph-p-recent"><div class="ph-list" id="ph-recents"></div></div>
+<div class="ph-page" id="ph-p-contact">
+<div class="ph-search"><span class="material-icons">search</span><input placeholder="Cari kontak" id="ph-s-contact" oninput="phFilterC(this.value)"></div>
+<div class="ph-list" id="ph-contacts"></div>
+</div>
+
+<div class="ph-nav">
+<button class="active" onclick="phGo('ph-p-keypad',this,'Telepon')"><span class="material-icons">dialpad</span>Keypad</button>
+<button onclick="phGo('ph-p-recent',this,'Terakhir')"><span class="material-icons">history</span>Terakhir</button>
+<button onclick="phGo('ph-p-contact',this,'Kontak')"><span class="material-icons">contacts</span>Kontak</button>
+</div>
+
+<div class="ph-call-screen" id="ph-call-screen">
+<div class="ph-avatar-big" id="ph-cs-avatar" style="background:rgb(168,199,250);color:rgb(6,46,111)">R</div>
+<div style="font-size:26px;font-weight:400" id="ph-cs-name">-</div>
+<div style="color:rgb(138,145,143);margin-top:8px;font-size:14px" id="ph-cs-status">Memanggil...</div>
+<div class="ph-call-actions">
+<div class="ph-action"><span class="material-icons">mic</span></div>
+<div class="ph-action"><span class="material-icons">dialpad</span></div>
+<div class="ph-action"><span class="material-icons">volume_up</span></div>
+<div class="ph-action"><span class="material-icons">videocam</span></div>
+<div class="ph-action"><span class="material-icons">person_add</span></div>
+<div class="ph-action"><span class="material-icons">call_hold</span></div>
+</div>
+<button class="ph-end" onclick="phEndCall()"><span class="material-icons" style="font-size:30px;transform:rotate(135deg)">call</span></button>
+</div>
+  </div>
+
+  
+<div id="app6" class="app-window">
+<div class="msg-page active" id="msg-p-list">
+<div class="msg-header"><div class="msg-logo">Pesan</div><button class="msg-hbtn" onclick="document.getElementById('msg-q').focus()"><span class="material-icons">search</span></button><button class="msg-hbtn"><span class="material-icons">more_vert</span></button></div>
+<div class="msg-searchbar"><span class="material-icons">search</span><input id="msg-q" placeholder="Cari percakapan" autocomplete="off"></div>
+<div class="msg-list" id="msg-convList"></div>
+<button class="msg-fab" onclick="alert('Pesan baru')"><span class="material-icons" style="font-size:28px">edit</span></button>
+</div>
+
+<div class="msg-page" id="msg-p-chat">
+<div id="msg-chat-head">
+<button class="msg-hbtn" onclick="backList()"><span class="material-icons">arrow_back</span></button>
+<div class="msg-avatar" id="msg-ch-av" style="width:40px;height:40px;font-size:16px">?</div>
+<div id="msg-ch-info"><div id="msg-ch-name"></div><div id="msg-ch-status">Online</div></div>
+<button class="msg-hbtn"><span class="material-icons">videocam</span></button>
+<button class="msg-hbtn"><span class="material-icons">call</span></button>
+</div>
+<div id="msg-msgs"></div>
+<div class="msg-inputbar">
+<div class="msg-inwrap"><input id="msg-inp" placeholder="Kirim SMS" autocomplete="off"><button class="msg-ibtn"><span class="material-icons">sentiment_satisfied_alt</span></button></div>
+<button class="msg-sendbtn" onclick="sendMsg()"><span class="material-icons">arrow_upward</span></button>
+</div>
+</div>
+</div>
+  
+  
+<div id="app7" class="app-window">
+    <div class="clk-header" id="title">Jam</div>
+    <div class="clk-pages" id="pages">
+      <div class="clk-page active" id="p-clock">
+        <div class="clk-analog"><div class="clk-hand clk-h-h" id="h-h"></div><div class="clk-hand clk-h-m" id="h-m"></div><div class="clk-hand clk-h-s" id="h-s"></div><div class="clk-dot"></div></div>
+        <div class="clk-big-clock"><div class="clk-big-time" id="clock">00:00:00</div><div class="clk-big-date" id="date">-</div></div>
+        <div style="margin-top:30px" id="world"></div>
+      </div>
+      <div class="clk-page" id="p-alarm"><div id="alarms"></div><button class="clk-fab" onclick="dlg.showModal()"><span class="material-icons" style="font-size:32px">add</span></button></div>
+      <div class="clk-page" id="p-timer">
+        <div class="clk-ring-wrap">
+          <svg width="260" height="260"><circle class="clk-ring-bg" id="ring-bg" cx="130" cy="130" r="110" stroke-width="10" fill="none"/><circle class="clk-ring-fg" id="ring-fg" cx="130" cy="130" r="110" stroke-width="10" fill="none" stroke-dasharray="691" stroke-dashoffset="0"/></svg>
+          <div class="clk-timer-center"><div class="clk-timer-display" id="t-display">05:00</div></div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-bottom:22px;flex-wrap:wrap"><button class="clk-chip" onclick="setTimer(60)">1 mnt</button><button class="clk-chip" onclick="setTimer(300)">5 mnt</button><button class="clk-chip" onclick="setTimer(600)">10 mnt</button><button class="clk-chip" onclick="setTimer(900)">15 mnt</button></div>
+        <div class="clk-btn-row"><button class="clk-btn" onclick="resetTimer()">Reset</button><button class="clk-btn clk-primary" id="t-start" onclick="toggleTimer()">Mulai</button></div>
+      </div>
+      <div class="clk-page" id="p-stopwatch">
+        <div class="clk-timer-display" id="s-display" style="margin:50px 0 20px 0;text-align:center">00:00.00</div>
+        <div class="clk-btn-row"><button class="clk-btn" onclick="lap()">Putaran</button><button class="clk-btn clk-primary" id="s-start" onclick="toggleSW()">Mulai</button></div>
+        <div class="clk-laps" id="laps" style="margin-top:24px"></div>
+      </div>
+    </div>
+    <div class="clk-nav">
+      <button class="active" onclick="navTo('p-clock','Jam',this)"><span class="material-icons">schedule</span>Jam</button>
+      <button onclick="navTo('p-alarm','Alarm',this)"><span class="material-icons">alarm</span>Alarm</button>
+      <button onclick="navTo('p-timer','Timer',this)"><span class="material-icons">timer</span>Timer</button>
+      <button onclick="navTo('p-stopwatch','Stopwatch',this)"><span class="material-icons">speed</span>Stopwatch</button>
+    </div>
+    <dialog id="dlg" class="clk-dialog"><h3 style="margin-bottom:8px">Tambah alarm</h3><input type="time" id="a-time" value="07:00" style="font-size:36px;text-align:center"><input type="text" id="a-label" placeholder="Label alarm"><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="clk-chip" onclick="dlg.close()">Batal</button><button class="clk-chip" style="background:var(--accent);color:#062e6f;border:none" onclick="addAlarm()">Simpan</button></div></dialog>
+</div>
+
+<div id="app8" class="app-window">
+    <div class="set-header">
+      <h1>Setelan</h1>
+      <div class="set-search-bar"><span class="material-icons">search</span><input type="text" id="search" placeholder="Telusuri setelan"></div>
+    </div>
+
+    <div class="set-list" id="main-list">
+      <div class="set-item" onclick="openPage('wifi-page')">
+        <div class="set-icon-wrap"><span class="material-icons">wifi</span></div>
+        <div class="set-text"><div class="set-title">Jaringan & internet</div><div class="set-sub">Wi-Fi, data seluler, hotspot</div></div>
+      </div>
+      <div class="set-item" onclick="openPage('bt-page')">
+        <div class="set-icon-wrap"><span class="material-icons">bluetooth</span></div>
+        <div class="set-text"><div class="set-title">Perangkat tersambung</div><div class="set-sub">Bluetooth, NFC</div></div>
+      </div>
+      <div class="set-item" onclick="openPage('display-page')">
+        <div class="set-icon-wrap"><span class="material-icons">palette</span></div>
+        <div class="set-text"><div class="set-title">Layar</div><div class="set-sub">Kecerahan, mode gelap, wallpaper</div></div>
+      </div>
+      
+      
+      <div class="set-item" onclick="openPage('sound-page')">
+        <div class="set-icon-wrap"><span class="material-icons">volume_up</span></div>
+        <div class="set-text"><div class="set-title">Suara & getaran</div></div>
+      </div>
+      <div class="set-item" onclick="openPage('battery-page')">
+        <div class="set-icon-wrap"><span class="material-icons">battery_full</span></div>
+        <div class="set-text"><div class="set-title">Baterai</div><div class="set-sub" id="battery-sub">77%</div></div>
+      </div>
+      <div class="set-item" onclick="openPage('about-page')">
+        <div class="set-icon-wrap"><span class="material-icons">info</span></div>
+        <div class="set-text"><div class="set-title">Tentang ponsel</div><div class="set-sub">RioOS V3.0 BETA</div></div>
+      </div>
+    </div>
+
+    <div id="wifi-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('wifi-page')">arrow_back</span><div class="set-page-title">Jaringan & internet</div></div>
+      <div class="set-page-content">
+        <div class="set-toggle-row"><div><div class="set-title">Wi-Fi</div><div class="set-sub">Rio_WiFi_5G</div></div><div class="set-switch on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="set-toggle-row"><div><div class="set-title">Data seluler</div></div><div class="set-switch" onclick="this.classList.toggle('on')"></div></div>
+        <div class="set-toggle-row"><div><div class="set-title">Hotspot</div></div><div class="set-switch" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+    <div id="display-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('display-page')">arrow_back</span><div class="set-page-title">Layar</div></div>
+      <div class="set-page-content">
+        <div class="set-title" style="padding:16px 20px 0 20px">Kecerahan</div>
+        <input type="range" class="set-slider" value="80">
+        <div class="set-toggle-row"><div><div class="set-title">Mode gelap</div><div class="set-sub">Aktif</div></div><div class="set-switch on" onclick="this.classList.toggle('on')"></div></div>
+        <div class="set-toggle-row"><div><div class="set-title">Wallpaper</div><div class="set-sub">1.jpg</div></div><span class="material-icons">chevron_right</span></div>
+      </div>
+    </div>
+    <div id="sound-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('sound-page')">arrow_back</span><div class="set-page-title">Suara & getaran</div></div>
+      <div class="set-page-content">
+        <div class="set-title" style="padding:16px 20px 0 20px">Volume media</div><input type="range" class="set-slider" value="70">
+        <div class="set-title" style="padding:8px 20px 0 20px">Volume dering</div><input type="range" class="set-slider" value="50">
+        <div class="set-toggle-row"><div><div class="set-title">Getar saat disentuh</div></div><div class="set-switch on" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+    <div id="battery-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('battery-page')">arrow_back</span><div class="set-page-title">Baterai</div></div>
+      <div class="set-page-content">
+        <div class="set-about-card"><div style="font-size:48px;font-weight:300">77%</div><div class="set-sub">Sisa baterai</div></div>
+        <div class="set-toggle-row"><div><div class="set-title">Penghemat baterai</div></div><div class="set-switch" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+    <div id="bt-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('bt-page')">arrow_back</span><div class="set-page-title">Perangkat tersambung</div></div>
+      <div class="set-page-content">
+        <div class="set-toggle-row"><div><div class="set-title">Bluetooth</div><div class="set-sub">Mati</div></div><div class="set-switch" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+    </div>
+    <div id="about-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('about-page')">arrow_back</span><div class="set-page-title">Tentang ponsel</div></div>
+      <div class="set-page-content">
+        <div class="set-about-card"><div class="set-about-logo">R</div><div class="set-title" style="font-size:20px;font-weight:500">Rio Phone 1</div><div class="set-sub">RioOS V3.0 BETA</div></div>
+        <div class="set-toggle-row"><div class="set-title">Nama perangkat</div><div class="set-sub">Rio Web</div></div>
+        <div class="set-toggle-row"><div class="set-title">OS</div><div class="set-sub">RioOS</div></div>
+        <div class="set-toggle-row"><div class="set-title">Versi OS</div><div class="set-sub">3.0 BETA</div></div>
+         <div class="set-toggle-row"><div class="set-title">Kernel</div><div class="set-sub">JavaScript</div></div>
+      </div>
+      </div>
+    </div>
+  
+  <div class="cc" id="control-center">
+    <h3 style="text-align:center;">Control Center</h3>
+    <div class="cc-buttons">
+      <button>WiFi</button>
+      <button>Data</button>
+      <button>Bluetooth</button>
+      <button>Flash</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="app/setting/setting.js"></script>
+  <script src="app/clock/clock.js"></script>
+  <script src="app/masage/masage.js"></script>
+  <script src="app/phone/phone.js"></script>
+  <script src="dock-glass.js"></script>
+</body>
+</html>
