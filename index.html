@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>RioOS</title>
-  <link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Noto+Sans:wght@300;400;500;600&family=Roboto:wght@300;400;500;700&family=Material+Icons&display=swap" rel="stylesheet" />
+  <!-- Font lokal (tidak butuh internet) -->
+  <link rel="preload" href="fonts/material-icons.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dock-glass.css">
+  <link rel="stylesheet" href="lock-glass.css">
   <link rel="stylesheet" href="app/setting/setting.css">
   <link rel="stylesheet" href="app/clock/clock.css">
   <link rel="stylesheet" href="app/masage/masage.css">
@@ -24,6 +27,13 @@
   <!-- LOCKSCREEN -->
   <div class="lockscreen" id="lockscreen">
     <div class="lock-wallpaper"></div>
+
+    <!-- LOCK LIQUID GLASS: kaca untuk tombol flash & kamera -->
+    <div id="lock-glass-root" aria-hidden="true">
+      <canvas class="lg-bg"></canvas>
+      <div id="lock-glass-flash"></div>
+      <div id="lock-glass-camera"></div>
+    </div>
 
     <!-- status bar lock screen -->
     <div class="ls-status">
@@ -52,7 +62,7 @@
       <div class="lock-date" id="lock-date">Senin, 11 Sep 2026</div>
     </div>
 
-    <p class="lock-hint"></p>
+    <p class="lock-hint">Geser ke atas untuk membuka</p>
 
     <div class="flash">
       <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v1"/><path d="M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1z"/><path d="M6 6h12"/></svg>
@@ -327,21 +337,25 @@
       </div>
     </div>
   
+  <div id="home-dim"></div>
+
   <div class="cc" id="control-center">
     <h3 style="text-align:center;">Control Center</h3>
     <div class="cc-buttons">
-      <button>WiFi</button>
-      <button>Data</button>
-      <button>Bluetooth</button>
-      <button>Flash</button>
+      <button onclick="this.classList.toggle('on')"><span class="material-icons">wifi</span>WiFi</button>
+      <button onclick="this.classList.toggle('on')"><span class="material-icons">signal_cellular_alt</span>Data</button>
+      <button onclick="this.classList.toggle('on')"><span class="material-icons">bluetooth</span>Bluetooth</button>
+      <button onclick="this.classList.toggle('on')"><span class="material-icons">flash_on</span>Flash</button>
     </div>
   </div>
 
+  <script src="motion.js"></script>
   <script src="script.js"></script>
   <script src="app/setting/setting.js"></script>
   <script src="app/clock/clock.js"></script>
   <script src="app/masage/masage.js"></script>
   <script src="app/phone/phone.js"></script>
   <script src="dock-glass.js"></script>
+  <script src="lock-glass.js"></script>
 </body>
 </html>

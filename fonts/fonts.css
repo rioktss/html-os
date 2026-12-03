@@ -1,0 +1,36 @@
+/* =========================================================
+   FONT LOKAL (self-hosted) — tidak lagi bergantung Google Fonts.
+   Sumber: npm material-icons, @fontsource/roboto, noto-sans,
+   paytone-one (subset latin). Lisensi: Apache 2.0 / OFL.
+   ========================================================= */
+
+@font-face{font-family:'Material Icons';font-style:normal;font-weight:400;
+  font-display:block;src:url('material-icons.woff2') format('woff2');}
+
+.material-icons {
+  font-family: "Material Icons";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "liga";
+}
+
+@font-face{font-family:'Roboto';font-style:normal;font-weight:300;font-display:swap;src:url('roboto-latin-300-normal.woff2') format('woff2');}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url('roboto-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('roboto-latin-500-normal.woff2') format('woff2');}
+@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('roboto-latin-700-normal.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans';font-style:normal;font-weight:300;font-display:swap;src:url('noto-sans-latin-300-normal.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans';font-style:normal;font-weight:400;font-display:swap;src:url('noto-sans-latin-400-normal.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans';font-style:normal;font-weight:500;font-display:swap;src:url('noto-sans-latin-500-normal.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans';font-style:normal;font-weight:600;font-display:swap;src:url('noto-sans-latin-600-normal.woff2') format('woff2');}
+@font-face{font-family:'Paytone One';font-style:normal;font-weight:400;font-display:swap;src:url('paytone-one-latin-400-normal.woff2') format('woff2');}

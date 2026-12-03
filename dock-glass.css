@@ -14,15 +14,15 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity .42s cubic-bezier(.22, 1, .36, 1),
-    visibility 0s linear .42s;
+    opacity var(--sp-smooth-t, .42s) var(--sp-smooth, cubic-bezier(.22, 1, .36, 1)),
+    visibility 0s linear var(--sp-smooth-t, .42s);
 }
 
 #dock-glass-root.on {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity .42s cubic-bezier(.22, 1, .36, 1) .15s,
+    opacity var(--sp-smooth-t, .42s) var(--sp-smooth, cubic-bezier(.22, 1, .36, 1)) .12s,
     visibility 0s;
 }
 

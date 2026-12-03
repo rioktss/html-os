@@ -18,23 +18,49 @@ function openChat(id){
   msg_cur=msg_chats.find(c=>c.id===id);msg_cur.unread=0;
   document.getElementById('msg-ch-name').textContent=msg_cur.name;
   const av=document.getElementById('msg-ch-av');av.textContent=msg_cur.name[0];av.style.background=msg_cur.color+'22';av.style.color=msg_cur.color;
-  document.getElementById('msg-p-list').classList.remove('active');
+  const list=document.getElementById('msg-p-list');
+  list.classList.remove('active');
+  list.classList.add('msg-left');
   document.getElementById('msg-p-chat').classList.add('active');
   renderMsgs();renderList(document.getElementById('msg-q').value);
+  if(navigator.vibrate)navigator.vibrate(6);
 }
-function backList(){document.getElementById('msg-p-chat').classList.remove('active');document.getElementById('msg-p-list').classList.add('active');}
+function backList(){
+  document.getElementById('msg-p-chat').classList.remove('active');
+  const list=document.getElementById('msg-p-list');
+  list.classList.remove('msg-left');
+  list.classList.add('active');
+}
+function bubbleEl(m){
+  const d=document.createElement('div');
+  d.className='msg-bubble '+(m.me?'msg-me':'msg-them');
+  d.innerHTML=m.t+'<div class="msg-mt">'+m.ti+'</div>';
+  return d;
+}
 function renderMsgs(){
-  const w=document.getElementById('msg-msgs');w.innerHTML='<div class="msg-chip">Hari ini</div>';
-  msg_cur.msgs.forEach(m=>{w.innerHTML+='<div class="msg-bubble '+(m.me?'msg-me':'msg-them')+'">'+m.t+'<div class="msg-mt">'+m.ti+'</div></div>';});
+  const w=document.getElementById('msg-msgs');
+  w.innerHTML='<div class="msg-chip">Hari ini</div>';
+  msg_cur.msgs.forEach((m,i)=>{
+    const b=bubbleEl(m);
+    b.style.animationDelay=Math.min(i*40,280)+'ms';
+    w.appendChild(b);
+  });
+  w.scrollTop=w.scrollHeight;
+}
+function appendMsg(m){
+  const w=document.getElementById('msg-msgs');
+  w.appendChild(bubbleEl(m));
   w.scrollTop=w.scrollHeight;
 }
 function sendMsg(){
   const i=document.getElementById('msg-inp');const t=i.value.trim();if(!t||!msg_cur)return;
   const s=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-  msg_cur.msgs.push({t:t,me:true,ti:s});msg_cur.time=s;i.value='';renderMsgs();
+  msg_cur.msgs.push({t:t,me:true,ti:s});msg_cur.time=s;i.value='';
+  appendMsg(msg_cur.msgs[msg_cur.msgs.length-1]);
+  renderList(document.getElementById('msg-q').value);
   const w=document.getElementById('msg-msgs');const tp=document.createElement('div');tp.className='msg-typing';tp.id='msg-tp';tp.innerHTML='<i></i><i></i><i></i>';
   setTimeout(()=>{w.appendChild(tp);w.scrollTop=w.scrollHeight;},400);
-  setTimeout(()=>{document.getElementById('msg-tp')?.remove();msg_cur.msgs.push({t:'Oke siap!',me:false,ti:s});renderMsgs();renderList(document.getElementById('msg-q').value);},1500);
+  setTimeout(()=>{document.getElementById('msg-tp')?.remove();const r={t:'Oke siap!',me:false,ti:s};msg_cur.msgs.push(r);appendMsg(r);renderList(document.getElementById('msg-q').value);},1500);
 }
 document.getElementById('msg-q').addEventListener('input',e=>renderList(e.target.value));
 document.getElementById('msg-inp').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});

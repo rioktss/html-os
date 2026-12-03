@@ -1,0 +1,75 @@
+/* =========================================================
+   LOCKSCREEN — LIQUID GLASS (Flash & Kamera)
+   Root berisi salinan wallpaper (canvas) + dua elemen kaca.
+   Tombol asli tetap memegang ikon & gesture; background CSS-nya
+   dilepas setelah kaca berhasil dirender.
+   ========================================================= */
+
+#lock-glass-root {
+  position: absolute;
+  inset: 0;
+  z-index: 0;               /* di atas .lock-wallpaper (-1), di bawah isi lock (1+) */
+  pointer-events: none;
+
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--sp-smooth-t, .42s) var(--sp-smooth, cubic-bezier(.22, 1, .36, 1)),
+    visibility 0s linear var(--sp-smooth-t, .42s);
+}
+
+#lock-glass-root.on {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--sp-smooth-t, .42s) var(--sp-smooth, cubic-bezier(.22, 1, .36, 1)),
+    visibility 0s;
+}
+
+/* Salinan wallpaper — yang "dilihat" shader kaca. */
+#lock-glass-root .lg-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+}
+
+/* Posisi HARUS sama dengan .flash / .camera asli. */
+#lock-glass-flash,
+#lock-glass-camera {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 25px);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: center;
+  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+#lock-glass-flash { left: 30px; }
+#lock-glass-camera { right: 30px; }
+
+#lock-glass-flash.pressed,
+#lock-glass-camera.pressed {
+  transform: scale(.92);
+}
+
+/* Saat kaca aktif, tombol asli hanya menyisakan ikon + gesture. */
+html.lg-lock-on .flash,
+html.lg-lock-on .camera {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    transform .22s cubic-bezier(.34, 1.56, .64, 1),
+    background-color .3s ease,
+    border-color .3s ease,
+    box-shadow .3s ease;
+}
