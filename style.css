@@ -67,7 +67,6 @@ body {
   font-size: 13px;
   letter-spacing: 3px;
   opacity: .55;
-  animation: fadeUpSoft .9s var(--sp-smooth, cubic-bezier(.22,1,.36,1)) .3s backwards;
 }
 
 .logo-rioos {
@@ -76,8 +75,7 @@ body {
   color: #fff;
   font-family: 'Paytone One', sans-serif;
   letter-spacing: 6px;
-  animation: logoIn 1.15s var(--sp-bouncy, cubic-bezier(.34,1.3,.5,1)) both;
-  will-change: transform, opacity, filter, letter-spacing;
+  animation: fadeInScale .9s cubic-bezier(.32,.72,0,1);
 }
 
 .spinner {
@@ -86,52 +84,8 @@ body {
   border: 4px solid rgba(255,255,255,.2);
   border-top: 4px solid #fff;
   border-radius: 50%;
-  animation:
-    spin 1s linear infinite,
-    spinnerIn .8s var(--sp-bouncy, cubic-bezier(.34,1.3,.5,1)) .35s backwards;
+  animation: spin 1s linear infinite;
   margin-top: 20px;
-}
-
-@keyframes logoIn {
-  0% {
-    opacity: 0;
-    transform: scale(.78);
-    filter: blur(12px);
-    letter-spacing: 26px;
-  }
-
-  55% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0);
-    letter-spacing: 6px;
-  }
-}
-
-@keyframes spinnerIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeUpSoft {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: .55;
-    transform: translateY(0);
-  }
 }
 
 @keyframes spin {
@@ -338,15 +292,6 @@ body {
   will-change: transform;
 }
 
-.lock-time,
-.lock-date {
-  will-change: transform, opacity;
-}
-
-.lock-wallpaper {
-  will-change: transform;
-}
-
 .lock-time {
   font-size: 90px;
   font-weight: 900;
@@ -369,10 +314,6 @@ body {
   bottom:
     calc(env(safe-area-inset-bottom, 0px) + 110px);
 
-  left: 0;
-  width: 100%;
-  text-align: center;
-
   font-size: 14px;
   opacity: .7;
 
@@ -380,7 +321,6 @@ body {
     bounce 1.5s infinite;
 
   z-index: 1;
-  will-change: transform, opacity;
 }
 
 @keyframes bounce {
@@ -479,9 +419,6 @@ body {
     transform,
     opacity,
     filter;
-
-  transition:
-    filter .38s var(--sp-smooth, cubic-bezier(.22,1,.36,1));
 }
 
 .phone.blur {
@@ -620,20 +557,15 @@ body {
 
   /* Spring: menekan = turun cepat, melepas = memantul halus balik */
   transition:
-    transform var(--sp-press-t, .3s) var(--sp-press, cubic-bezier(.32,.72,0,1)),
-    filter .3s ease;
+    transform var(--sp-press-t, .3s) var(--sp-press, cubic-bezier(.32,.72,0,1));
 
   will-change:
-    transform,
-    filter;
+    transform;
 }
 
 .app-icon:active img {
   transform:
-    scale(.82);
-
-  filter:
-    brightness(1.18) saturate(1.08);
+    scale(.88);
 
   /* saat ditekan: respons langsung (tanpa pantulan) */
   transition-duration: .12s;
@@ -735,31 +667,6 @@ body {
 }
 
 /* =========================================================
-   HOME DIM (latar control center)
-   ========================================================= */
-
-#home-dim {
-  position: fixed;
-  inset: 0;
-
-  background: rgba(0,0,0,.42);
-
-  z-index: 350;
-
-  opacity: 0;
-  pointer-events: none;
-
-  transition:
-    opacity .38s var(--sp-smooth, cubic-bezier(.22,1,.36,1));
-
-  will-change: opacity;
-}
-
-#home-dim.on {
-  opacity: 1;
-}
-
-/* =========================================================
    CONTROL CENTER
    ========================================================= */
 
@@ -813,82 +720,13 @@ body {
     rgba(255,255,255,.15);
   border: none;
   color: white;
-  padding: 12px;
+  padding: 15px;
   border-radius: 100px;
   backdrop-filter:
     blur(10px);
   height: 90px;
   -webkit-backdrop-filter:
     blur(10px);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .2px;
-
-  transition:
-    transform var(--sp-press-t, .3s) var(--sp-press, cubic-bezier(.32,.72,0,1)),
-    background .25s ease,
-    color .25s ease;
-
-  will-change: transform;
-}
-
-.cc-buttons button .material-icons {
-  font-size: 26px;
-}
-
-.cc-buttons button:active {
-  transform: scale(.88);
-}
-
-.cc-buttons button.on {
-  background: rgba(168,199,250,.92);
-  color: #062e6f;
-}
-
-.cc.pinned h3 {
-  animation:
-    ccTitleIn .45s var(--sp-smooth, cubic-bezier(.22,1,.36,1)) backwards;
-}
-
-.cc.pinned .cc-buttons button {
-  animation:
-    ccBtnIn .5s var(--sp-bouncy, cubic-bezier(.34,1.3,.5,1)) backwards;
-}
-
-.cc.pinned .cc-buttons button:nth-child(1) { animation-delay: .05s; }
-.cc.pinned .cc-buttons button:nth-child(2) { animation-delay: .10s; }
-.cc.pinned .cc-buttons button:nth-child(3) { animation-delay: .15s; }
-.cc.pinned .cc-buttons button:nth-child(4) { animation-delay: .20s; }
-
-@keyframes ccTitleIn {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes ccBtnIn {
-  from {
-    opacity: 0;
-    transform: translateY(-18px) scale(.86);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 /* =========================================================
@@ -937,9 +775,9 @@ body {
   margin-bottom: 4px;
 
   transition:
-    width var(--sp-press-t, .3s) var(--sp-press, cubic-bezier(.32,.72,0,1)),
-    height var(--sp-press-t, .3s) var(--sp-press, cubic-bezier(.32,.72,0,1)),
-    transform var(--sp-press-t, .3s) var(--sp-press, cubic-bezier(.32,.72,0,1));
+    width .3s cubic-bezier(.32,.72,0,1),
+    height .3s cubic-bezier(.32,.72,0,1),
+    transform .3s cubic-bezier(.32,.72,0,1);
 
   will-change:
     width,

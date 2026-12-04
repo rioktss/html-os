@@ -71,16 +71,14 @@
     };
   }
 
-  /* Cari waktu spring "selesai" (praktis diam).
-     Ambang 1% (bukan 0.2%) supaya durasi animasi terasa
-     sesuai parameter duration — tidak molor 40-60%. */
+  /* Cari waktu spring "selesai" (praktis diam). */
   function settleTime(res) {
     const step = 1 / 240;
     let last = 0;
-    for (let t = 0; t < 2; t += step) {
-      if (Math.abs(res.y(t)) > 0.01 || Math.abs(res.dy(t)) > 0.05) last = t;
+    for (let t = 0; t < 3; t += step) {
+      if (Math.abs(res.y(t)) > 0.002 || Math.abs(res.dy(t)) > 0.03) last = t;
     }
-    return clamp(last + step * 2, 0.16, 2);
+    return clamp(last + step * 2, 0.16, 3);
   }
 
   const cache = new Map();
@@ -109,8 +107,7 @@
     let out;
 
     if (SUPPORTS_LINEAR) {
-      /* Sampling lebih rapat: kurva mulus juga di layar 90/120Hz. */
-      const N = clamp(Math.round(T * 140), 56, 180);
+      const N = clamp(Math.round(T * 100), 48, 160);
       const stops = [];
       for (let i = 0; i <= N; i++) {
         const t = (T * i) / N;

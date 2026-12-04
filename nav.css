@@ -1,0 +1,280 @@
+/* =========================================================
+   NAV.CSS — navigasi sistem (Back / Home / Recents),
+   layar aplikasi terbaru, lockscreen berlapis, dan
+   tombol kaca (liquid glass) di lockscreen.
+   ========================================================= */
+
+:root {
+  --nav-h: 0px;            /* tinggi bar navigasi (mode 3 tombol) */
+}
+html.nav-3 {
+  --nav-h: 48px;
+}
+
+/* ---------------------------------------------------------
+   LATAR JENDELA APP — samakan dengan isi tiap app.
+   Dulu #1a1a1a di semua app, jadi isi yang tidak penuh
+   (mis. Setelan) memperlihatkan pita abu-abu di bawah.
+   --------------------------------------------------------- */
+#app5, #app7, #app8 { background: rgb(16, 19, 20); }
+
+/* Font & latar tiap app dipasang di jendelanya sendiri
+   (dulu bocor lewat rule `body` di phone.css). */
+/* Font global tetap Roboto seperti sebelumnya (tampilan tidak berubah),
+   tapi layout/warna `body` tidak lagi ditimpa app Telepon. */
+body { font-family: Roboto, 'Noto Sans', sans-serif; }
+#app5 { font-family: Roboto, sans-serif; color: rgb(227, 227, 227); }
+#app7 { font-family: Roboto, sans-serif; }
+
+/* ---------------------------------------------------------
+   RUANG BAR NAVIGASI (mode 3 tombol)
+   --------------------------------------------------------- */
+html.nav-3 .app-window { padding-bottom: var(--nav-h); }
+
+/* elemen position:fixed di dalam app tidak ikut padding */
+html.nav-3 .msg-fab   { bottom: calc(22px + env(safe-area-inset-bottom) + var(--nav-h)); }
+html.nav-3 .clk-fab   { bottom: calc(96px + var(--nav-h)); }
+html.nav-3 .ph-call-screen { bottom: var(--nav-h); }
+html.nav-3 .set-page  { height: calc(100% - var(--nav-h)); }
+
+/* dock & kacanya naik sedikit supaya tidak menempel bar */
+html.nav-3 .dock,
+html.nav-3 #dock-glass {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px + var(--nav-h));
+}
+
+/* ---------------------------------------------------------
+   NAVBAR: mode gestur (pill) vs mode 3 tombol
+   --------------------------------------------------------- */
+.nav-btns { display: none; }
+
+html.nav-3 .navbar {
+  height: var(--nav-h);
+  min-height: var(--nav-h);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  align-items: stretch;
+  box-sizing: content-box;
+}
+html.nav-3 .nav-pill { display: none; }
+html.nav-3 .nav-btns {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: stretch;
+  justify-content: space-around;
+}
+
+.nav-btn {
+  flex: 1;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, .88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.nav-btn > * {
+  transition: transform var(--sp-press-t, .3s) var(--sp-press, ease),
+              opacity .2s ease;
+}
+.nav-btn:active > * {
+  transform: scale(.78);
+  transition-duration: .1s;
+  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+.nav-btn .material-icons { font-size: 20px; }
+.nav-btn.dim > * { opacity: .32; }
+
+.nav-home-dot {
+  width: 15px; height: 15px;
+  border: 2.2px solid currentColor;
+  border-radius: 50%;
+}
+.nav-recents-sq {
+  width: 14px; height: 14px;
+  border: 2.2px solid currentColor;
+  border-radius: 4px;
+}
+
+/* ---------------------------------------------------------
+   RECENTS (aplikasi terbaru)
+   Jendela app asli dipakai sebagai kartu (live), jadi z-index
+   overlay (290) sengaja DI BAWAH .app-window (300).
+   --------------------------------------------------------- */
+.recents {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  display: none;
+  touch-action: none;
+}
+.recents.show { display: block; }
+
+.rc-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 14, .34);
+  -webkit-backdrop-filter: blur(26px) saturate(1.15);
+  backdrop-filter: blur(26px) saturate(1.15);
+  opacity: 0;
+  will-change: opacity;
+}
+.rc-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rc-label {
+  position: absolute;
+  left: 0; top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .45);
+  will-change: transform, opacity;
+}
+.rc-label img {
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  display: block;
+}
+.rc-empty {
+  position: absolute;
+  left: 0; right: 0; top: 44%;
+  text-align: center;
+  color: rgba(255, 255, 255, .8);
+  font-size: 16px;
+  opacity: 0;
+  pointer-events: none;
+}
+.rc-clear {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 64px);
+  transform: translateX(-50%);
+  padding: 11px 22px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rc-clear.on { pointer-events: auto; }
+.rc-clear:active { background: rgba(255, 255, 255, .28); }
+
+/* ---------------------------------------------------------
+   INDIKATOR BACK dari tepi layar
+   --------------------------------------------------------- */
+.back-hint {
+  position: fixed;
+  top: 50%;
+  left: 0;
+  width: 44px; height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: rgba(28, 30, 33, .78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+  will-change: transform, opacity;
+}
+.back-hint .material-icons { font-size: 18px; }
+
+/* ---------------------------------------------------------
+   LOCKSCREEN BERLAPIS
+   .lock-wallpaper  = latar (diam, memudar saat unlock)
+   .ls-ui           = jam, status, tombol (ikut jari & terangkat)
+   --------------------------------------------------------- */
+.ls-ui {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 42%;
+  will-change: transform, opacity;
+}
+
+#lock-glass-root {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#lock-glass-root .dg-bg {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  /* hanya jadi "tekstur" untuk kaca, tidak perlu terlihat */
+  opacity: 0;
+}
+
+.lg-btn {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 25px);
+  background: transparent;
+}
+.lg-flash  { left: 30px; }
+.lg-camera { right: 30px; }
+
+/* Tombol senter & kamera yang asli tetap di atas kaca
+   (hanya ikon + gesture). Setelah kaca aktif, gaya CSS
+   lama (blur + border) dilepas. */
+.flash, .camera {
+  transition:
+    transform var(--sp-press-t, .3s) var(--sp-press, ease),
+    box-shadow .3s ease,
+    color .3s ease;
+}
+.flash:active, .camera:active {
+  transition-duration: .1s;
+  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+html.lg-lock-on .flash,
+html.lg-lock-on .camera {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html.lg-lock-on .flash:active,
+html.lg-lock-on .camera:active {
+  background: none;
+  transform: scale(.9);
+}
+
+/* Senter menyala */
+.flash.on { color: #ffd60a; }
+.flash.on svg { filter: drop-shadow(0 0 7px rgba(255, 214, 10, .8)); }
+html:not(.lg-lock-on) .flash.on { background: rgba(255, 214, 10, .28); }
+
+/* Saat Recents aktif, isi jendela app (yang dipakai sebagai kartu)
+   tidak boleh menangkap sentuhan — semuanya milik overlay. */
+html.rc-on .app-window,
+html.rc-on .app-window * {
+  pointer-events: none !important;
+}

@@ -9,7 +9,7 @@ function closePage(id){
   const el = document.getElementById(id);
   el.classList.remove('active');
   el.classList.add('closing');
-  setTimeout(()=> el.classList.remove('closing'), 460);
+  setTimeout(()=> el.classList.remove('closing'), 320);
 }
 
 document.getElementById('search').addEventListener('input',e=>{

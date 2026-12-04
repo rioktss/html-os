@@ -1,26 +1,16 @@
 const dlg=document.getElementById('dlg');
 let cur='p-clock';
-let navTimer=null;
 function navTo(id,title,btn){
 if(id===cur) return;
-const prev=document.getElementById(cur);
-const next=document.getElementById(id);
-const titleEl=document.getElementById('title');
+document.getElementById(cur).classList.remove('active');
+document.getElementById(cur).classList.add('clk-exit-left');
+setTimeout(()=>document.getElementById(cur).classList.remove('clk-exit-left'),400);
 cur=id;
-prev.classList.remove('active');
-prev.classList.add('clk-exit-left');
-clearTimeout(prev._exitT);
-prev._exitT=setTimeout(()=>prev.classList.remove('clk-exit-left'),460);
-next.classList.remove('clk-exit-left');
-next.classList.add('active');
+setTimeout(()=>document.getElementById(id).classList.add('active'),50);
 document.querySelectorAll('.clk-nav button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
-if(titleEl){
-titleEl.style.opacity='0';
-titleEl.style.transform='translateY(-6px)';
-clearTimeout(navTimer);
-navTimer=setTimeout(()=>{titleEl.textContent=title;titleEl.style.opacity='1';titleEl.style.transform='translateY(0)'},120);
-}
+document.getElementById('title').style.opacity=0;
+setTimeout(()=>{document.getElementById('title').textContent=title;document.getElementById('title').style.opacity=1},150);
 }
 function tickClock(){
 let d=new Date();

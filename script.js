@@ -11,17 +11,6 @@ const nowT = () => performance.now();
 const clamp = (v, min, max) =>
   Math.max(min, Math.min(max, v));
 
-const reduceMq = window.matchMedia
-  ? window.matchMedia('(prefers-reduced-motion: reduce)')
-  : null;
-
-function haptic(ms = 8) {
-  if (reduceMq && reduceMq.matches) return;
-  if (navigator.vibrate) {
-    try { navigator.vibrate(ms); } catch (_) {}
-  }
-}
-
 function stopAnims(el) {
   if (!el || !el.getAnimations) return;
   el.getAnimations().forEach(a => {
@@ -100,8 +89,7 @@ const SP = {
   dock:      M.spring({ duration: .56, bounce: .20 }),
   back:      M.spring({ duration: .46, bounce: .20 }),
   lockIn:    M.spring({ duration: .42, bounce: 0   }),
-  absorb:    M.spring({ duration: .38, bounce: 0   }),
-  content:   M.spring({ duration: .46, bounce: .08 })
+  absorb:    M.spring({ duration: .38, bounce: 0   })
 };
 
 /* Opsi animasi dari preset spring */
@@ -131,13 +119,6 @@ const navbar     = $('navbar');
 const navPill    = $('nav-pill');
 const grid       = $('app-grid');
 const dock       = $('dock');
-const homeDim    = $('home-dim');
-
-const lockContent   = document.querySelector('.lock-content');
-const lockWallpaper = document.querySelector('.lock-wallpaper');
-const lockTimeEl    = $('lock-time');
-const lockDateEl    = $('lock-date');
-const lockHintEl    = document.querySelector('.lock-hint');
 
 /* =========================================================
    STATE
@@ -313,7 +294,6 @@ window.addEventListener('load', () => {
     onSettled(fade, () => {
       loading.style.display = 'none';
       try { fade.cancel(); } catch (_) {}
-      lockContentIn();
     });
 
   }, 2500);
@@ -418,95 +398,79 @@ function homeEntrance(light = false) {
 }
 
 /* =========================================================
-   LOCK CONTENT ENTRANCE
+   LOCKSCREEN — gaya iOS
+
+   Lapisan:
+     .lock-wallpaper  latar: DIAM, memudar saat unlock
+     .ls-ui           jam, status, tombol: ikut jari & terangkat
+
+   Saat ditarik naik, home di belakang ikut "mengecil dari besar"
+   (1.10 → 1) mengikuti progres tarikan, lalu spring menyelesaikan
+   sisa gerakan dengan KECEPATAN jari (momentum terbawa).
    ========================================================= */
 
-function lockContentIn() {
-
-  if (!lockContent) return;
-
-  /* Jam & tanggal naik berurutan */
-  [lockTimeEl, lockDateEl].filter(Boolean).forEach((el, i) => {
-    const a = el.animate(
-      [
-        { opacity: 0, transform: 'translateY(28px) scale(.94)' },
-        { opacity: 1, transform: 'none' }
-      ],
-      spOpts(SP.pop, { delay: 90 + i * 70, fill: 'backwards' })
-    );
-    onSettled(a, () => { try { a.cancel(); } catch (_) {} });
-  });
-
-  /* Hint hanya opacity — transform-nya dipakai animasi bounce */
-  if (lockHintEl) {
-    const h = lockHintEl.animate(
-      [{ opacity: 0 }, { opacity: .7 }],
-      {
-        duration: 520,
-        delay: 280,
-        easing: EASE.easeOut,
-        fill: 'backwards'
-      }
-    );
-    onSettled(h, () => { try { h.cancel(); } catch (_) {} });
-  }
-
-  /* Tombol bawah + kacanya muncul dengan pop */
-  [document.querySelector('.flash'), document.querySelector('.camera')]
-    .filter(Boolean)
-    .forEach((el, i) => {
-      const glass = document.getElementById(i === 0 ? 'lock-glass-flash' : 'lock-glass-camera');
-      [el, glass].filter(Boolean).forEach(target => {
-        const a = target.animate(
-          [
-            { opacity: 0, transform: 'scale(.55)' },
-            { opacity: 1, transform: 'scale(1)' }
-          ],
-          spOpts(SP.pop, { delay: 260 + i * 80, fill: 'backwards' })
-        );
-        onSettled(a, () => { try { a.cancel(); } catch (_) {} });
-      });
-    });
-}
-
-/* =========================================================
-   APP CONTENT ENTRANCE
-   ========================================================= */
-
-function appContentIn(app) {
-
-  if (!app) return;
-
-  Array.from(app.children).forEach((el, i) => {
-
-    const cs = getComputedStyle(el);
-
-    if (
-      cs.display === 'none' ||
-      cs.visibility === 'hidden' ||
-      cs.pointerEvents === 'none'
-    ) return;
-
-    const a = el.animate(
-      [
-        { opacity: 0, transform: 'translateY(16px) scale(.985)' },
-        { opacity: 1, transform: 'none' }
-      ],
-      spOpts(SP.content, {
-        delay: 60 + i * 45,
-        fill: 'backwards'
-      })
-    );
-
-    onSettled(a, () => { try { a.cancel(); } catch (_) {} });
-  });
-}
-
-/* =========================================================
-   LOCKSCREEN DRAG
-   ========================================================= */
+const lockUI     = $('ls-ui');
+const lockWall   = lockscreen.querySelector('.lock-wallpaper');
+const PEEK_SCALE = 1.10;
 
 let lk = null;
+
+const lockProgress = up => clamp(up / (window.innerHeight * .55), 0, 1);
+
+/* Kondisi visual sekarang (termasuk yang sedang beranimasi) */
+function lockSnapshot() {
+  const u = getComputedStyle(lockUI);
+  const p = getComputedStyle(phone);
+  return {
+    T:  u.transform === 'none' ? 'translate3d(0,0,0)' : u.transform,
+    O:  parseFloat(u.opacity),
+    W:  parseFloat(getComputedStyle(lockWall).opacity),
+    pT: p.transform === 'none' ? 'scale(1)' : p.transform,
+    pO: parseFloat(p.opacity)
+  };
+}
+
+function lockStopAll() {
+  stopAnims(lockUI);
+  stopAnims(lockWall);
+}
+
+function lockResetInline() {
+  lockUI.style.transform   = '';
+  lockUI.style.opacity     = '';
+  lockUI.style.transition  = '';
+  lockWall.style.opacity   = '';
+  lockWall.style.transition = '';
+}
+
+function lockCancel(list) {
+  list.forEach(a => { try { a && a.cancel(); } catch (_) {} });
+}
+
+/* Terapkan posisi jari ke semua lapisan */
+function lockApplyDrag(dy) {
+
+  if (dy >= 0) {
+    /* Rubber band ke bawah */
+    lockUI.style.transform = `translate3d(0, ${dy * .35}px, 0)`;
+    lockUI.style.opacity   = '1';
+    lockWall.style.opacity = '1';
+    return;
+  }
+
+  const p = lockProgress(-dy);
+
+  lockUI.style.transform =
+    `translate3d(0, ${dy}px, 0) scale(${1 - .06 * p})`;
+  lockUI.style.opacity   = String(clamp(1 - p * 1.15, 0, 1));
+  lockWall.style.opacity = String(1 - p);
+
+  if (peeking) {
+    phone.style.opacity   = String(p);
+    phone.style.transform =
+      `scale(${PEEK_SCALE - (PEEK_SCALE - 1) * p})`;
+  }
+}
 
 lockscreen.addEventListener('touchstart', e => {
 
@@ -515,8 +479,22 @@ lockscreen.addEventListener('touchstart', e => {
   /* Bekukan posisi visual sekarang, lalu hentikan animasi
      lama — drag baru selalu mulai dari posisi terlihat. */
   ++lsSeq;
-  bakeVisual(lockscreen);
-  stopAnims(lockscreen);
+
+  const s = lockSnapshot();
+  lockStopAll();
+
+  lockUI.style.transition   = 'none';
+  lockUI.style.transform    = s.T;
+  lockUI.style.opacity      = String(s.O);
+  lockWall.style.opacity    = String(s.W);
+
+  if (peeking) {
+    stopAnims(phone);
+    phone.style.transform = s.pT;
+    phone.style.opacity   = String(s.pO);
+  }
+
+  lockscreen.style.pointerEvents = '';
 
   lk = {
     y0: t.clientY,
@@ -549,27 +527,11 @@ lockscreen.addEventListener('touchmove', e => {
   if (!peeking && dy < -24 && !phoneShown) {
     showPhone(false);
     peeking = true;
+    phone.style.opacity   = '0';
+    phone.style.transform = `scale(${PEEK_SCALE})`;
   }
 
-  /* Rubber band ke bawah */
-  const ty = dy < 0 ? dy : dy * .35;
-
-  lockscreen.style.transform = `translate3d(0, ${ty}px, 0)`;
-  lockscreen.style.opacity   = String(clamp(1 + dy / 800, .45, 1));
-
-  /* Parallax: konten tertinggal, wallpaper membesar halus */
-  const lift = Math.min(Math.max(-dy, 0), 700);
-
-  if (lockContent) {
-    lockContent.style.transform =
-      `translate3d(0, calc(-30vh + ${lift * .22}px), 0) scale(${1 + lift / 9000})`;
-  }
-
-  if (lockWallpaper) {
-    const wallT = `scale(${1 + lift / 7000})`;
-    lockWallpaper.style.transform = wallT;
-    window.RioLockGlass?.setParallax(wallT);
-  }
+  lockApplyDrag(dy);
 
 }, { passive: false });
 
@@ -597,86 +559,53 @@ lockscreen.addEventListener('touchcancel', () => {
 });
 
 /* =========================================================
-   LOCK BACK
+   LOCK BACK — spring kembali (dengan momentum jari)
    ========================================================= */
 
 function lockBack(vel = 0) {
 
   const seq = ++lsSeq;
 
-  const fromT = lockscreen.style.transform || 'translate3d(0,0,0)';
-  const fromO = lockscreen.style.opacity   || '1';
+  const s = lockSnapshot();
+  lockStopAll();
+  if (peeking) stopAnims(phone);
 
-  /* Spring melanjutkan kecepatan jari (kembali ke y = 0) */
-  const ty0  = readTy(fromT);
-  const dir0 = ty0 > 0 ? -1 : 1;
-  const spB  = M.spring({
+  const ty0 = readTy(s.T);
+  const spB = M.spring({
     duration: .46, bounce: .16,
-    velocity: M.velNorm(vel, Math.abs(ty0), dir0)
+    velocity: M.velNorm(vel, Math.abs(ty0), ty0 > 0 ? -1 : 1)
   });
 
-  stopAnims(lockscreen);
-
-  lockscreen.style.pointerEvents = 'none';
-
-  const a = lockscreen.animate(
-    [
-      { transform: fromT, opacity: fromO },
-      { transform: 'translate3d(0,0,0)', opacity: 1 }
-    ],
+  const aU = lockUI.animate(
+    [{ transform: s.T }, { transform: 'translate3d(0,0,0) scale(1)' }],
     spOpts(spB, { fill: 'forwards' })
   );
-
-  /* Konten & wallpaper ikut kembali dengan spring yang sama */
-  if (lockContent) {
-    const c = lockContent.animate(
+  const aO = lockUI.animate(
+    [{ opacity: s.O }, { opacity: 1 }],
+    { duration: 240, easing: 'ease-out', fill: 'forwards' }
+  );
+  const aW = lockWall.animate(
+    [{ opacity: s.W }, { opacity: 1 }],
+    { duration: 240, easing: 'ease-out', fill: 'forwards' }
+  );
+  let aP = null;
+  if (peeking) {
+    aP = phone.animate(
       [
-        { transform: getComputedStyle(lockContent).transform },
-        { transform: 'translateY(-30vh) scale(1)' }
+        { transform: s.pT, opacity: s.pO },
+        { transform: `scale(${PEEK_SCALE})`, opacity: 0 }
       ],
-      spOpts(spB, { fill: 'forwards' })
+      { duration: 240, easing: 'ease-in', fill: 'forwards' }
     );
-    onSettled(c, () => {
-      try { c.cancel(); } catch (_) {}
-      lockContent.style.transform = '';
-    });
   }
 
-  if (lockWallpaper) {
-    const w = lockWallpaper.animate(
-      [
-        { transform: getComputedStyle(lockWallpaper).transform },
-        { transform: 'scale(1)' }
-      ],
-      spOpts(spB, { fill: 'forwards' })
-    );
-
-    /* Kaca ikut parallax wallpaper selama spring balik */
-    let wallRaf = 0;
-    const syncWall = () => {
-      window.RioLockGlass?.setParallax(getComputedStyle(lockWallpaper).transform);
-      wallRaf = requestAnimationFrame(syncWall);
-    };
-    syncWall();
-
-    onSettled(w, () => {
-      cancelAnimationFrame(wallRaf);
-      try { w.cancel(); } catch (_) {}
-      lockWallpaper.style.transform = '';
-      window.RioLockGlass?.setParallax('');
-    });
-  }
-
-  onSettled(a, () => {
+  onSettled(aU, () => {
     if (seq !== lsSeq) return;
-    try { a.cancel(); } catch (_) {}
-
-    lockscreen.style.transform     = '';
-    lockscreen.style.opacity       = '';
-    lockscreen.style.transition    = '';
-    lockscreen.style.pointerEvents = '';
-
+    lockCancel([aU, aO, aW, aP]);
+    lockResetInline();
     if (peeking) {
+      phone.style.transform = '';
+      phone.style.opacity   = '';
       hidePhone();
       peeking = false;
     }
@@ -684,15 +613,14 @@ function lockBack(vel = 0) {
 }
 
 /* =========================================================
-   UNLOCK
+   UNLOCK — jam/tombol terangkat, wallpaper memudar, home
+   "mendarat" dari besar ke ukuran normal
    ========================================================= */
 
 function unlockPhone(vel = 0) {
 
   const wasPeek = peeking;
   peeking = false;
-
-  haptic(10);
 
   /* Matikan timer hidePhone yang tertunda */
   ++lockSeq;
@@ -703,48 +631,72 @@ function unlockPhone(vel = 0) {
     forceCloseCleanup();
   }
 
+  const s = lockSnapshot();
+
   if (!phoneShown) showPhone(false);
 
-  homeEntrance(wasPeek);
+  /* ----- HOME ----- */
+  if (wasPeek) {
+    /* Sudah terlihat di belakang lockscreen — lanjutkan dari
+       kondisi sekarang (tanpa replay stagger → tanpa flash). */
+    clearHomeFx();
+    finishEntranceFx();
+    stopAnims(phone);
 
+    const h = phone.animate(
+      [
+        { transform: s.pT, opacity: s.pO },
+        { transform: 'scale(1)', opacity: 1 }
+      ],
+      spOpts(SP.home, { fill: 'forwards' })
+    );
+    regEntrance(h, () => {
+      phone.style.transform = '';
+      phone.style.opacity   = '';
+    });
+  } else {
+    homeEntrance(false);
+  }
+
+  /* ----- LOCKSCREEN ----- */
   const seq = ++lsSeq;
 
-  const fromT = lockscreen.style.transform || 'translate3d(0,0,0)';
-  const fromO = lockscreen.style.opacity   || '1';
-
-  stopAnims(lockscreen);
-
+  lockStopAll();
   lockscreen.style.pointerEvents = 'none';
 
-  /* Spring melanjutkan kecepatan swipe ke atas (vel negatif = ke atas) */
-  const liftDist = window.innerHeight + readTy(fromT);
+  const H      = window.innerHeight;
+  const ty0    = readTy(s.T);
+  const target = -H * .42;
+
   const spL = M.spring({
     duration: .5, bounce: 0,
-    velocity: M.velNorm(vel, liftDist, -1)
+    velocity: M.velNorm(vel, Math.abs(target - ty0), -1)
   });
 
-  const lift = lockscreen.animate(
+  const lift = lockUI.animate(
     [
-      { transform: fromT, opacity: fromO },
-      { transform: 'translate3d(0,-100%,0)', opacity: .2 }
+      { transform: s.T },
+      { transform: `translate3d(0,${target}px,0) scale(.94)` }
     ],
     spOpts(spL, { fill: 'forwards' })
+  );
+  const fade = lockUI.animate(
+    [{ opacity: s.O }, { opacity: 0 }],
+    { duration: 300, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }
+  );
+  const wall = lockWall.animate(
+    [{ opacity: s.W }, { opacity: 0 }],
+    { duration: 420, easing: 'cubic-bezier(.25,.1,.25,1)', fill: 'forwards' }
   );
 
   onSettled(lift, () => {
     if (seq !== lsSeq) return;
-    try { lift.cancel(); } catch (_) {}
+    lockCancel([lift, fade, wall]);
 
     lockscreen.style.display       = 'none';
-    lockscreen.style.transform     = '';
-    lockscreen.style.opacity       = '';
-    lockscreen.style.transition    = '';
     lockscreen.style.pointerEvents = '';
     lockscreen.classList.remove('hide');
-
-    if (lockContent)   lockContent.style.transform   = '';
-    if (lockWallpaper) lockWallpaper.style.transform = '';
-    window.RioLockGlass?.setParallax('');
+    lockResetInline();
   });
 }
 
@@ -756,13 +708,13 @@ function lockPhone() {
 
   if (!phoneShown) return;
 
-  haptic(8);
-
   const seq = ++lockSeq;
 
   peeking = false;
 
   if (ccOpen) settleCC(false);
+
+  if (window.RioNav) RioNav.cancelRecents();
 
   const hadApp = appIsOpen() && appEl;
 
@@ -774,7 +726,9 @@ function lockPhone() {
   }
 
   ++lsSeq;
+  lockStopAll();
   stopAnims(lockscreen);
+  lockResetInline();
 
   lockscreen.style.display       = 'flex';
   lockscreen.style.transform     = '';
@@ -783,33 +737,27 @@ function lockPhone() {
   lockscreen.style.pointerEvents = '';
   lockscreen.classList.remove('hide');
 
-  if (lockContent)   lockContent.style.transform   = '';
-  if (lockWallpaper) lockWallpaper.style.transform = '';
-  window.RioLockGlass?.setParallax('');
-  window.RioLockGlass?.refresh();
-
-  haptic(8);
-
-  /* Lockscreen turun & memudar masuk */
+  /* Jam & tombol turun halus (sedikit membesar → normal),
+     wallpaper meredup masuk */
   const dropSeq = ++lsSeq;
 
-  const drop = lockscreen.animate(
+  const drop = lockUI.animate(
     [
-      { transform: 'translate3d(0,-6%,0)', opacity: 0 },
-      { transform: 'translate3d(0,0,0)',   opacity: 1 }
+      { transform: 'translate3d(0,-3%,0) scale(1.05)', opacity: 0 },
+      { transform: 'translate3d(0,0,0) scale(1)',      opacity: 1 }
     ],
     spOpts(SP.lockIn, { fill: 'forwards' })
+  );
+  const wallIn = lockWall.animate(
+    [{ opacity: 0 }, { opacity: 1 }],
+    { duration: 320, easing: 'ease-out', fill: 'forwards' }
   );
 
   onSettled(drop, () => {
     if (dropSeq !== lsSeq) return;
-    try { drop.cancel(); } catch (_) {}
-    lockscreen.style.transform  = '';
-    lockscreen.style.opacity    = '';
-    lockscreen.style.transition = '';
+    lockCancel([drop, wallIn]);
+    lockResetInline();
   });
-
-  lockContentIn();
 
   /* Home terserap ke belakang.
      CATATAN: .app-grid di CSS memakai transform !important,
@@ -828,7 +776,7 @@ function lockPhone() {
     phone.style.opacity   = '';
   });
 
-  const hideDelay = hadApp ? 520 : 500;
+  const hideDelay = hadApp ? 440 : 380;
 
   setTimeout(() => {
     if (seq === lockSeq) hidePhone();
@@ -877,22 +825,13 @@ function ccPin() {
       ? m
       : `translate3d(0, ${-ccHeight()}px, 0)`;
 
-  if (homeDim) homeDim.style.transition = 'none';
-
   stopAnims(cc);
 }
 
 function ccDrag(progress) {
   const p = clamp(progress, 0, 1);
-
-  if (p > .02 && !cc.classList.contains('pinned')) {
-    cc.classList.add('pinned');
-  }
-
   cc.style.transform =
     `translate3d(0, ${(p - 1) * ccHeight()}px, 0)`;
-
-  if (homeDim) homeDim.style.opacity = String(p);
 }
 
 function settleCC(open, instant = false, vel = 0) {
@@ -904,18 +843,9 @@ function settleCC(open, instant = false, vel = 0) {
 
   ccOpen = open;
 
-  if (!open) cc.classList.remove('pinned');
-
-  if (homeDim) {
-    homeDim.style.transition = instant ? 'none' : '';
-    homeDim.classList.toggle('on', open);
-    homeDim.style.opacity = '';
-  }
-
   const h = ccHeight();
 
   if (instant) {
-    cc.classList.remove('pinned');
     cc.style.transition = 'none';
     cc.classList.toggle('open', open);
     cc.style.transform = '';
@@ -1124,10 +1054,6 @@ function bindSurface(el) {
   ...document.querySelectorAll('.app-window')
 ].forEach(bindSurface);
 
-document.querySelectorAll('.cc-buttons button').forEach(b => {
-  b.addEventListener('click', () => haptic(6));
-});
-
 /* =========================================================
    APP ICON -> APP WINDOW RESOLVER
    ========================================================= */
@@ -1243,7 +1169,7 @@ function forceCloseCleanup() {
    APP OPEN
    ========================================================= */
 
-function openApp(id, iconEl) {
+function openApp(id, iconEl, origin) {
 
   if (!iconEl || !phoneShown) return;
 
@@ -1251,8 +1177,6 @@ function openApp(id, iconEl) {
   if (!app) return;
 
   if (appIsOpen()) return;
-
-  haptic(6);
 
   const reversing =
     appPhase === 'closing' && appEl === app;
@@ -1299,21 +1223,23 @@ function openApp(id, iconEl) {
 
   appRect = { left: 0, top: 0, width: W, height: H };
 
-  /* Ukur icon SEBELUM home disembunyikan */
-  const r = getIconRect(iconEl);
+  /* Ukur icon SEBELUM home disembunyikan.
+     Dari Recents, titik asal = posisi kartu (origin). */
+  const r = origin || getIconRect(iconEl);
 
   const sx = Math.max(r.width / W, .02);
   const sy = Math.max(r.height / H, .02);
 
-  const iconRadius =
-    parseFloat(getComputedStyle(iconEl).borderRadius) || 14;
+  const iconRadius = origin
+    ? (origin.radius || 0)
+    : (parseFloat(getComputedStyle(iconEl).borderRadius) || 14);
 
   const startRadius = iconRadius / Math.min(sx, sy);
 
   if (!reversing) {
     fromT = `translate3d(${r.left}px,${r.top}px,0) scale(${sx},${sy})`;
     fromR = `${startRadius}px`;
-    fromO = '0';
+    fromO = origin ? '1' : '0';
   }
 
   if (grid) grid.style.transition = 'none';
@@ -1353,8 +1279,6 @@ function openApp(id, iconEl) {
   app.style.transformOrigin = '0 0';
   app.style.transition      = 'none';
 
-  if (!reversing) appContentIn(app);
-
   /* OPEN: zoom dari icon ke layar penuh — SPRING (tanpa overshoot).
      Posisi/ukuran/radius satu spring supaya selalu sinkron;
      opacity dipisah dan cepat, jadi isi app langsung terlihat
@@ -1385,6 +1309,9 @@ function openApp(id, iconEl) {
     app.style.borderRadius = '';
     if (appPhase === 'opening') appPhase = 'open';
   });
+
+  /* Catat untuk daftar "aplikasi terbaru" */
+  if (window.RioNav) RioNav.touch(id);
 }
 
 /* =========================================================
@@ -1394,8 +1321,6 @@ function openApp(id, iconEl) {
 function closeApp(opts = {}) {
 
   if (!appIsOpen() || !appEl || !appIconEl) return;
-
-  haptic(6);
 
   const app  = appEl;
   const icon = appIconEl;
@@ -1456,12 +1381,11 @@ function closeApp(opts = {}) {
 
   const duration = spCl.duration;
 
-  /* Blur hilang lebih awal supaya home sudah tajam
-     saat jendela app hampir sampai ke icon. */
+  /* Blur hilang agak terlambat — nuansa OriginWEB */
   clearTimeout(blurTimer);
   blurTimer = setTimeout(() => {
     phone.classList.remove('blur');
-  }, Math.round(duration * .08));
+  }, Math.round(duration * .30));
 
   /* CLOSE: posisi sekarang → ditarik ke icon (spring).
      Opacity terpisah: tetap penuh, baru memudar di akhir
@@ -1529,7 +1453,12 @@ function closeApp(opts = {}) {
 
 let navG = null;
 
+const navIs3 = () => document.documentElement.classList.contains('nav-3');
+
 navbar.addEventListener('touchstart', e => {
+
+  /* Mode 3 tombol: pill & gestur dimatikan */
+  if (navIs3()) return;
 
   navG = {
     y0: e.touches[0].clientY,
@@ -1561,7 +1490,7 @@ navbar.addEventListener('touchstart', e => {
 
 navbar.addEventListener('touchmove', e => {
 
-  if (!navG || !appIsOpen() || !appEl) return;
+  if (!navG || navIs3()) return;
 
   const y  = e.touches[0].clientY;
   const ts = nowT();
@@ -1571,6 +1500,13 @@ navbar.addEventListener('touchmove', e => {
   navG.lastT = ts;
 
   const d = navG.y0 - y;
+
+  /* Di home / di Recents: hanya lacak (untuk gestur "tahan") */
+  if (!appIsOpen() || !appEl) {
+    if (d > 4) navG.moved = true;
+    return;
+  }
+
   if (d <= 0) return;
 
   if (e.cancelable) e.preventDefault();
@@ -1636,12 +1572,31 @@ navbar.addEventListener('touchend', e => {
   const g = navG;
   navG = null;
 
-  if (!appIsOpen() || !appEl) return;
-
   const d =
     g.y0 - e.changedTouches[0].clientY;
 
   const vel = freshVel(g);
+
+  /* "Tahan" = geser naik lalu diam sebentar → Recents */
+  const held = g.moved && d > 90 && Math.abs(vel) < .2 &&
+               (nowT() - g.lastT) > 110;
+
+  /* Dari Recents: geser naik = pulang ke home */
+  if (window.RioNav && RioNav.isRecentsOpen()) {
+    if (g.moved && d > 40) RioNav.closeRecents();
+    return;
+  }
+
+  /* Dari home */
+  if (!appIsOpen() || !appEl) {
+    if (held && window.RioNav && phoneShown) RioNav.openRecents();
+    return;
+  }
+
+  if (held && window.RioNav) {
+    RioNav.openRecentsFromApp();
+    return;
+  }
 
   /* CLOSE */
   if (g.moved && (d > 55 || vel > .5)) {
@@ -1658,6 +1613,7 @@ navbar.addEventListener('touchend', e => {
 navbar.addEventListener('touchcancel', () => {
 
   navPill.classList.remove('active');
+  if (navIs3()) { navG = null; return; }
 
   if (navG && navG.baked && appIsOpen() && appEl) {
     springBackApp();
@@ -1671,7 +1627,8 @@ navbar.addEventListener('touchcancel', () => {
    ========================================================= */
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && appIsOpen() && appEl) {
+  if (e.key === 'Escape' && appIsOpen() && appEl &&
+      !(window.RioNav && RioNav.isRecentsOpen())) {
     closeApp();
   }
 });

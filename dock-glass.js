@@ -1,26 +1,21 @@
 'use strict';
 
 /* =========================================================
-   DOCK LIQUID GLASS — preset "Regular Glass"
+   LIQUID GLASS — preset "Regular Glass"
    Library: https://github.com/ybouane/liquidglass (MIT)
 
-   Cara kerja:
-   - #dock-glass-root berisi (1) canvas salinan wallpaper dan
-     (2) elemen kaca #dock-glass. Library hanya "melihat"
-     anak-anak root, jadi wallpaper harus ada di dalam root.
-   - Dock asli (.dock) tetap di atas dan memegang ikon.
-   - Tampil/hilangnya kaca mengikuti #mainPhone (display &
-     class app-open) lewat MutationObserver, jadi script.js
-     tidak perlu diubah.
-   - Kalau WebGL / canvas gagal, kaca dimatikan dan dock
-     kembali ke gaya CSS lama (backdrop-filter).
+   Dua "layer" kaca, masing-masing punya root + salinan wallpaper
+   (canvas) sendiri, karena library hanya melihat anak-anak root:
+
+     1. dock  → #dock-glass-root   (di bawah home, di atas .wallpaper)
+     2. lock  → #lock-glass-root   (di dalam lockscreen: tombol senter & kamera)
+
+   Elemen asli (ikon, gesture) tetap di atas kaca. Bila WebGL /
+   library gagal, kaca dimatikan dan CSS lama dipakai kembali.
    ========================================================= */
 
 (() => {
 
-  /* Urutan: file lokal dulu, CDN sebagai cadangan.
-     Taruh hasil `npm install @ybouane/liquidglass` (folder dist)
-     di lib/liquidglass/ — lihat lib/liquidglass/README.txt */
   const LIB_URLS = [
     'lib/liquidglass/index.js',
     'https://cdn.jsdelivr.net/npm/@ybouane/liquidglass@1.0.3/dist/index.js'
@@ -41,22 +36,9 @@
     throw lastErr || new Error('Library LiquidGlass tidak bisa dimuat');
   }
 
-  /* "Regular Glass" = nilai default library
-     (refraction .69, fresnel 1, chromAberration .05,
-      edgeHighlight .05, zRadius 40, blur 0).
-     Hanya cornerRadius yang disesuaikan jadi pil 80px. */
-  const GLASS_CONFIG = { cornerRadius: 40 };
-
-  const root  = document.getElementById('dock-glass-root');
-  const glass = document.getElementById('dock-glass');
-  const bg    = root && root.querySelector('.dg-bg');
+  const html  = document.documentElement;
   const phone = document.getElementById('mainPhone');
-
-  if (!root || !glass || !bg || !phone) return;
-
-  let instance = null;
-  let ready    = false;
-  let wallImg  = null;
+  const lockscreen = document.getElementById('lockscreen');
 
   /* ---------- wallpaper -> canvas ---------- */
 
@@ -77,42 +59,89 @@
     });
   }
 
-  /* Meniru background-size: cover; background-position: center */
-  function paintBg() {
+  let wallImg = null;
+
+  /* Meniru background-size: cover; background-position: center.
+     dim = 0..1 → meredupkan (setara filter: brightness(1 - dim)). */
+  function paintBg(canvas, dim) {
     if (!wallImg) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = window.innerWidth;
     const H = window.innerHeight;
 
-    bg.width  = Math.round(W * dpr);
-    bg.height = Math.round(H * dpr);
+    canvas.width  = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
 
-    const ctx = bg.getContext('2d');
+    const ctx = canvas.getContext('2d');
     const s  = Math.max(W / wallImg.naturalWidth, H / wallImg.naturalHeight);
     const dw = wallImg.naturalWidth  * s * dpr;
     const dh = wallImg.naturalHeight * s * dpr;
 
     ctx.drawImage(
       wallImg,
-      (bg.width  - dw) / 2,
-      (bg.height - dh) / 2,
+      (canvas.width  - dw) / 2,
+      (canvas.height - dh) / 2,
       dw, dh
     );
+
+    if (dim > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${dim})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
   }
 
-  /* ---------- tampil / sembunyi ---------- */
+  /* ---------- definisi layer ---------- */
 
-  function sync() {
+  const LAYERS = [
+    {
+      name: 'dock',
+      rootId: 'dock-glass-root',
+      glass: { 'dock-glass': { cornerRadius: 40 } },
+      dim: 0,
+      onClass: 'lg-on',
+      offClass: 'lg-off'
+    },
+    {
+      name: 'lock',
+      rootId: 'lock-glass-root',
+      glass: {
+        'lg-flash':  { cornerRadius: 25, zRadius: 25 },
+        'lg-camera': { cornerRadius: 25, zRadius: 25 }
+      },
+      dim: 0.4,                       /* = brightness(.6) milik .lock-wallpaper */
+      onClass: 'lg-lock-on',
+      offClass: 'lg-lock-off'
+    }
+  ];
+
+  const state = {};   /* name → { instance, ready, root, canvas, dim } */
+
+  /* ---------- dock: tampil/sembunyi mengikuti home ---------- */
+
+  function syncDock() {
+    const st = state.dock;
+    if (!st) return;
     const shown   = phone.style.display === 'flex';
     const appOpen = phone.classList.contains('app-open');
-    root.classList.toggle('on', ready && shown && !appOpen);
+    st.root.classList.toggle('on', st.ready && shown && !appOpen);
   }
 
-  new MutationObserver(sync).observe(phone, {
+  new MutationObserver(syncDock).observe(phone, {
     attributes: true,
     attributeFilter: ['style', 'class']
   });
+
+  /* ---------- lock: render ulang saat lockscreen muncul lagi ---------- */
+
+  if (lockscreen) {
+    new MutationObserver(() => {
+      const st = state.lock;
+      if (st && st.ready && lockscreen.style.display !== 'none') {
+        st.instance.markChanged();
+      }
+    }).observe(lockscreen, { attributes: true, attributeFilter: ['style'] });
+  }
 
   /* ---------- resize ---------- */
 
@@ -120,67 +149,102 @@
   window.addEventListener('resize', () => {
     clearTimeout(rz);
     rz = setTimeout(() => {
-      paintBg();
-      if (instance) instance.markChanged();
+      Object.values(state).forEach(st => {
+        paintBg(st.canvas, st.dim);
+        if (st.instance) st.instance.markChanged();
+      });
     }, 150);
   });
 
-  /* ---------- fallback ---------- */
+  /* ---------- init satu layer ---------- */
 
-  function fallback(err) {
-    console.warn('[RioOS] Liquid Glass dimatikan, memakai dock CSS biasa.', err);
-    ready = false;
-    document.documentElement.classList.remove('lg-on');
-    document.documentElement.classList.add('lg-off');
-    try { if (instance) instance.destroy(); } catch (_) {}
-    root.remove();
+  async function initLayer(def, LiquidGlass) {
+
+    const root   = document.getElementById(def.rootId);
+    const canvas = root && root.querySelector('.dg-bg');
+    if (!root || !canvas) throw new Error('Root kaca tidak ditemukan: ' + def.name);
+
+    const st = state[def.name] = {
+      root, canvas, dim: def.dim, instance: null, ready: false
+    };
+
+    paintBg(canvas, def.dim);
+
+    /* Canvas "tainted" (mis. dibuka lewat file://) membuat WebGL
+       gagal — deteksi dari awal. */
+    canvas.getContext('2d').getImageData(0, 0, 1, 1);
+
+    const els = [];
+    for (const [id, cfg] of Object.entries(def.glass)) {
+      const el = document.getElementById(id);
+      if (!el) throw new Error('Elemen kaca tidak ada: ' + id);
+      el.dataset.config = JSON.stringify(cfg);
+      els.push(el);
+    }
+
+    st.instance = await LiquidGlass.init({ root, glassElements: els });
+
+    if (!els.every(el => el.querySelector('canvas'))) {
+      throw new Error('Canvas kaca tidak terbentuk: ' + def.name);
+    }
+
+    st.ready = true;
+    html.classList.add(def.onClass);
+    html.classList.remove(def.offClass);
   }
 
-  /* ---------- init ---------- */
-
-  async function init() {
-    try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-      wallImg = await loadImg(wallpaperUrl());
-      paintBg();
-
-      /* Canvas "tainted" (mis. dibuka lewat file://) akan
-         membuat WebGL gagal — deteksi dari awal. */
-      bg.getContext('2d').getImageData(0, 0, 1, 1);
-
-      glass.dataset.config = JSON.stringify(GLASS_CONFIG);
-
-      const LiquidGlass = await loadLib();
-
-      instance = await LiquidGlass.init({
-        root,
-        glassElements: [glass]
-      });
-
-      /* Library menyisipkan <canvas> ke elemen kaca bila sukses */
-      if (!glass.querySelector('canvas')) {
-        throw new Error('Canvas kaca tidak terbentuk');
-      }
-
-      ready = true;
-      document.documentElement.classList.add('lg-on');
-      sync();
-
-    } catch (err) {
-      fallback(err);
+  function failLayer(def, err) {
+    console.warn(`[RioOS] Liquid Glass "${def.name}" dimatikan, memakai CSS biasa.`, err);
+    const st = state[def.name];
+    if (st) {
+      st.ready = false;
+      try { if (st.instance) st.instance.destroy(); } catch (_) {}
+    }
+    html.classList.remove(def.onClass);
+    html.classList.add(def.offClass);
+    if (def.name === 'dock') {
+      const r = document.getElementById(def.rootId);
+      if (r) r.remove();
     }
   }
 
+  async function init() {
+    let LiquidGlass;
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      wallImg = await loadImg(wallpaperUrl());
+      LiquidGlass = await loadLib();
+    } catch (err) {
+      LAYERS.forEach(def => failLayer(def, err));
+      return;
+    }
+
+    /* Berurutan (bukan paralel) supaya render awal tidak berebut */
+    for (const def of LAYERS) {
+      try {
+        await initLayer(def, LiquidGlass);
+      } catch (err) {
+        failLayer(def, err);
+      }
+    }
+    syncDock();
+  }
+
   /* API kecil untuk Setelan (ganti wallpaper nanti) */
-  window.RioDockGlass = {
+  window.RioGlass = {
+    state,
     async setWallpaper(url) {
-      if (!ready) return;
       wallImg = await loadImg(url);
-      paintBg();
-      instance.markChanged();
-    },
-    get instance() { return instance; }
+      Object.values(state).forEach(st => {
+        if (!st.ready) return;
+        paintBg(st.canvas, st.dim);
+        st.instance.markChanged();
+      });
+    }
+  };
+  window.RioDockGlass = {
+    setWallpaper: u => window.RioGlass.setWallpaper(u),
+    get instance() { return state.dock && state.dock.instance; }
   };
 
   init();

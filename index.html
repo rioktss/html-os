@@ -6,14 +6,14 @@
   <title>RioOS</title>
   <!-- Font lokal (tidak butuh internet) -->
   <link rel="preload" href="fonts/material-icons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="dock-glass.css">
-  <link rel="stylesheet" href="lock-glass.css">
-  <link rel="stylesheet" href="app/setting/setting.css">
-  <link rel="stylesheet" href="app/clock/clock.css">
-  <link rel="stylesheet" href="app/masage/masage.css">
-    <link rel="stylesheet" href="app/phone/phone.css">
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261203a">
+  <link rel="stylesheet" href="style.css?v=20261203a">
+  <link rel="stylesheet" href="dock-glass.css?v=20261203a">
+  <link rel="stylesheet" href="nav.css?v=20261203a">
+  <link rel="stylesheet" href="app/setting/setting.css?v=20261203a">
+  <link rel="stylesheet" href="app/clock/clock.css?v=20261203a">
+  <link rel="stylesheet" href="app/masage/masage.css?v=20261203a">
+    <link rel="stylesheet" href="app/phone/phone.css?v=20261203a">
 </head>
 <body>
 
@@ -28,47 +28,49 @@
   <div class="lockscreen" id="lockscreen">
     <div class="lock-wallpaper"></div>
 
-    <!-- LOCK LIQUID GLASS: kaca untuk tombol flash & kamera -->
-    <div id="lock-glass-root" aria-hidden="true">
-      <canvas class="lg-bg"></canvas>
-      <div id="lock-glass-flash"></div>
-      <div id="lock-glass-camera"></div>
-    </div>
+    <div class="ls-ui" id="ls-ui">
+      <!-- LIQUID GLASS untuk tombol senter & kamera (lihat dock-glass.js) -->
+      <div id="lock-glass-root" aria-hidden="true">
+        <canvas class="dg-bg"></canvas>
+        <div class="lg-btn lg-flash"  id="lg-flash"></div>
+        <div class="lg-btn lg-camera" id="lg-camera"></div>
+      </div>
 
-    <!-- status bar lock screen -->
-    <div class="ls-status">
-      <span class="ls-time" id="ls-time">09:41</span>
-      <div class="status-icons">
-        <svg class="ic ic-sig" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
-          <rect x="0" y="8" width="3" height="4" rx="0.9"/>
-          <rect x="5" y="5.5" width="3" height="6.5" rx="0.9"/>
-          <rect x="10" y="3" width="3" height="9" rx="0.9"/>
-          <rect x="15" y="0" width="3" height="12" rx="0.9"/>
-        </svg>
-        <svg class="ic ic-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-          <path d="M1.4 4.5a9.6 9.6 0 0 1 13.2 0"/>
-          <path d="M4 7.3a5.9 5.9 0 0 1 8 0"/>
-          <circle cx="8" cy="10.1" r="1.5" fill="currentColor" stroke="none"/>
-        </svg>
-        <div class="batt">
-          <div class="batt-body"><div class="batt-fill" id="ls-batt-fill" style="width:77%"></div></div>
-          <span class="batt-pct" id="ls-batt-pct">77%</span>
+      <!-- status bar lock screen -->
+      <div class="ls-status">
+        <span class="ls-time" id="ls-time">09:41</span>
+        <div class="status-icons">
+          <svg class="ic ic-sig" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="8" width="3" height="4" rx="0.9"/>
+            <rect x="5" y="5.5" width="3" height="6.5" rx="0.9"/>
+            <rect x="10" y="3" width="3" height="9" rx="0.9"/>
+            <rect x="15" y="0" width="3" height="12" rx="0.9"/>
+          </svg>
+          <svg class="ic ic-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M1.4 4.5a9.6 9.6 0 0 1 13.2 0"/>
+            <path d="M4 7.3a5.9 5.9 0 0 1 8 0"/>
+            <circle cx="8" cy="10.1" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+          <div class="batt">
+            <div class="batt-body"><div class="batt-fill" id="ls-batt-fill" style="width:77%"></div></div>
+            <span class="batt-pct" id="ls-batt-pct">77%</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="lock-content">
-      <div class="lock-time" id="lock-time">13:00</div>
-      <div class="lock-date" id="lock-date">Senin, 11 Sep 2026</div>
-    </div>
+      <div class="lock-content">
+        <div class="lock-time" id="lock-time">13:00</div>
+        <div class="lock-date" id="lock-date">Senin, 11 Sep 2026</div>
+      </div>
 
-    <p class="lock-hint">Geser ke atas untuk membuka</p>
+      <p class="lock-hint"></p>
 
-    <div class="flash">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v1"/><path d="M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1z"/><path d="M6 6h12"/></svg>
-    </div>
-    <div class="camera">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
+      <div class="flash" id="btn-flash" role="button" aria-label="Senter">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v1"/><path d="M17 2a1 1 0 0 1 1 1v4a3 3 0 0 1-.6 1.8l-.6.8A4 4 0 0 0 16 12v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-8a4 4 0 0 0-.8-2.4l-.6-.8A3 3 0 0 1 6 7V3a1 1 0 0 1 1-1z"/><path d="M6 6h12"/></svg>
+      </div>
+      <div class="camera" id="btn-camera" role="button" aria-label="Kamera">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>
+      </div>
     </div>
   </div>
 
@@ -136,7 +138,24 @@
 
   <div class="navbar" id="navbar">
     <div class="nav-pill" id="nav-pill"></div>
+    <!-- Mode "3 tombol" -->
+    <div class="nav-btns" id="nav-btns">
+      <button class="nav-btn" id="nav-back" aria-label="Kembali"><span class="material-icons">arrow_back_ios_new</span></button>
+      <button class="nav-btn" id="nav-home" aria-label="Beranda"><span class="nav-home-dot"></span></button>
+      <button class="nav-btn" id="nav-recents" aria-label="Aplikasi terbaru"><span class="nav-recents-sq"></span></button>
+    </div>
   </div>
+
+  <!-- RECENTS (aplikasi terbaru) -->
+  <div class="recents" id="recents">
+    <div class="rc-bg" id="rc-bg"></div>
+    <div class="rc-labels" id="rc-labels"></div>
+    <div class="rc-empty" id="rc-empty">Tidak ada aplikasi terbaru</div>
+    <button class="rc-clear" id="rc-clear">Tutup semua</button>
+  </div>
+
+  <!-- Indikator gestur Back dari tepi layar -->
+  <div class="back-hint" id="back-hint"><span class="material-icons">arrow_back_ios_new</span></div>
 
   <div id="app1" class="app-window">
     <div class="app-header">Calculator <span onclick="closeApp()">X</span></div>
@@ -281,6 +300,10 @@
         <div class="set-icon-wrap"><span class="material-icons">battery_full</span></div>
         <div class="set-text"><div class="set-title">Baterai</div><div class="set-sub" id="battery-sub">77%</div></div>
       </div>
+      <div class="set-item" onclick="openPage('nav-page')">
+        <div class="set-icon-wrap"><span class="material-icons">swipe</span></div>
+        <div class="set-text"><div class="set-title">Navigasi sistem</div><div class="set-sub" id="nav-sub">3 tombol</div></div>
+      </div>
       <div class="set-item" onclick="openPage('about-page')">
         <div class="set-icon-wrap"><span class="material-icons">info</span></div>
         <div class="set-text"><div class="set-title">Tentang ponsel</div><div class="set-sub">RioOS V3.0 BETA</div></div>
@@ -325,6 +348,13 @@
         <div class="set-toggle-row"><div><div class="set-title">Bluetooth</div><div class="set-sub">Mati</div></div><div class="set-switch" onclick="this.classList.toggle('on')"></div></div>
       </div>
     </div>
+    <div id="nav-page" class="set-page">
+      <div class="set-page-header"><span class="material-icons" onclick="closePage('nav-page')">arrow_back</span><div class="set-page-title">Navigasi sistem</div></div>
+      <div class="set-page-content">
+        <div class="set-toggle-row"><div><div class="set-title">3 tombol</div><div class="set-sub">Kembali, Beranda, Aplikasi terbaru</div></div><div class="set-switch on" id="nav-sw-buttons" onclick="RioNav.setMode('buttons')"></div></div>
+        <div class="set-toggle-row"><div><div class="set-title">Gestur</div><div class="set-sub">Geser naik = beranda, geser naik &amp; tahan = aplikasi terbaru, geser dari tepi = kembali</div></div><div class="set-switch" id="nav-sw-gesture" onclick="RioNav.setMode('gesture')"></div></div>
+      </div>
+    </div>
     <div id="about-page" class="set-page">
       <div class="set-page-header"><span class="material-icons" onclick="closePage('about-page')">arrow_back</span><div class="set-page-title">Tentang ponsel</div></div>
       <div class="set-page-content">
@@ -337,25 +367,23 @@
       </div>
     </div>
   
-  <div id="home-dim"></div>
-
   <div class="cc" id="control-center">
     <h3 style="text-align:center;">Control Center</h3>
     <div class="cc-buttons">
-      <button onclick="this.classList.toggle('on')"><span class="material-icons">wifi</span>WiFi</button>
-      <button onclick="this.classList.toggle('on')"><span class="material-icons">signal_cellular_alt</span>Data</button>
-      <button onclick="this.classList.toggle('on')"><span class="material-icons">bluetooth</span>Bluetooth</button>
-      <button onclick="this.classList.toggle('on')"><span class="material-icons">flash_on</span>Flash</button>
+      <button>WiFi</button>
+      <button>Data</button>
+      <button>Bluetooth</button>
+      <button>Flash</button>
     </div>
   </div>
 
-  <script src="motion.js"></script>
-  <script src="script.js"></script>
-  <script src="app/setting/setting.js"></script>
-  <script src="app/clock/clock.js"></script>
-  <script src="app/masage/masage.js"></script>
-  <script src="app/phone/phone.js"></script>
-  <script src="dock-glass.js"></script>
-  <script src="lock-glass.js"></script>
+  <script src="motion.js?v=20261203a"></script>
+  <script src="script.js?v=20261203a"></script>
+  <script src="app/setting/setting.js?v=20261203a"></script>
+  <script src="app/clock/clock.js?v=20261203a"></script>
+  <script src="app/masage/masage.js?v=20261203a"></script>
+  <script src="app/phone/phone.js?v=20261203a"></script>
+  <script src="nav.js?v=20261203a"></script>
+  <script src="dock-glass.js?v=20261203a"></script>
 </body>
 </html>
